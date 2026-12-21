@@ -1,0 +1,205 @@
+# GPU run configuration (Colab, Linux/CUDA). Created 2026-11-13 BEFORE any PAT-L fine-tuning result existed.
+# Identical to experiment.yaml (frozen for scientific_main_v3) except, and only:
+#   * l5_ft_L enabled (was disabled only because ~26 h/task on the M3 CPU) and pat.sizes_finetune adds L
+#   * exploratory contrasts E-ftL-size (l5_ft_L vs l5_ft_S) and E-ftL-vs-probe (l5_ft_L vs l4_probe_L__lr) registered
+#   * schedule group ft_L appended last (registered priority order unchanged)
+#   * run.name (non-science)
+# A different numerical environment (Linux x86_64, CUDA) => separate run with its own manifest (scientific_gpu_v1);
+# every contrast is computed within one run. Hyperparameters, folds (same seed + dataset), arms otherwise unchanged.
+# Experiment configuration v2 (scientific remediation). Everything that affects results lives here and is hashed into
+# the immutable run manifest; only run.name / run.max_hours / run.resource_interval_s / run.log_every may change on
+# resume. Frozen before any v2 model was fitted (v1 archived in outputs/scientific_audit/baseline_pre_implementation/).
+
+run:
+  name: scientific_gpu_v1
+  seed: 20260311
+  max_hours: 10.0
+  resource_interval_s: 5
+  min_avail_gb: 2.0          # memory guard before each job (uses available RAM; unknown swap is reported, not faked)
+
+cohort:
+  rule: primary_qc           # finite non-negative MIMS, PAXPREDM in {1,2}, no QC flag; >= 600 such min on >= 4 of days 2-8
+  min_valid_minutes: 600
+  min_valid_days: 4
+  include_rules: [primary_qc, known_wear, wake_qc, legacy]   # dataset keeps all; tasks select `rule` (sensitivities via cohort_rule)
+
+# forbidden_blocks: never allowed. forbidden_sources: NHANES files that define/treat the label (checked per VARIABLE,
+# including derived dependencies). overlap_blocks: construct-overlap sensitivities allowed ONLY in arms flagged overlap.
+tasks:
+  depression:     {label: depression,     min_age: 18, forbidden_blocks: [phq9, phq8_nosleep], forbidden_sources: [DPQ_H, RXQ_RX_H, RXQ_DRUG], overlap_blocks: [overlap_sleep, overlap_function]}
+  ssri:           {label: ssri_use,       min_age: 18, forbidden_blocks: [], forbidden_sources: [RXQ_RX_H, RXQ_DRUG], overlap_blocks: [phq9]}
+  benzo:          {label: benzo_use,      min_age: 18, forbidden_blocks: [], forbidden_sources: [RXQ_RX_H, RXQ_DRUG], overlap_blocks: [phq9]}
+  sleep_disorder: {label: sleep_disorder, min_age: 18, forbidden_blocks: [overlap_sleep, phq9], forbidden_sources: [SLQ_H], overlap_blocks: [overlap_function, phq8_nosleep]}
+  sleep_abnormal: {label: sleep_abnormal, min_age: 18, forbidden_blocks: [overlap_sleep, phq9], forbidden_sources: [SLQ_H], overlap_blocks: [overlap_function, phq8_nosleep]}
+
+cv:
+  n_splits: 5
+  repeats_light: 5           # tabular / hand-crafted / frozen-probe arms
+  repeats_heavy: 1           # fine-tuned PAT, nested stacking, multimodal (repeat 0 only)
+  stratify: true
+
+tabular:                     # proper-risk (unweighted) training by default; balanced loss only in named sensitivity arms
+  lr:  {Cs: [0.003, 0.01, 0.03, 0.1, 0.3, 1.0], inner_cv: 3, add_missing_indicators: false, class_weight: null, max_iter: 3000}
+  hgb: {max_depth: 3, learning_rate: 0.05, max_iter: 500, l2_regularization: 1.0, min_samples_leaf: 30,
+        validation_fraction: 0.15, n_iter_no_change: 20, class_weight: null}
+
+calibration:                 # sigmoid recalibration fitted ONLY on training-fold cross-fitted scores (never test)
+  method: sigmoid
+  inner_cv: 3
+
+pat:
+  weight_set: 21k            # pretrained WITHOUT 2013-14 (our evaluation cohort). Never use 29k here.
+  input_size: 10080
+  input_rule: primary_qc     # minutes invalid under this rule are zero-filled (compatibility) BEFORE the fold scaler
+  embed_batch_size: 32
+  probe:
+    tuning: nested_scoped    # C chosen by inner CV whose PAT scaler + embeddings are refit in every inner fit
+    fixed_C: 0.1             # used only by arms with `probe_tuning: fixed` (named *_fixC)
+  finetune:                  # staged L5 (WP5); schedule chosen on inner validation only, refit on outer train
+    head: linear
+    batch_size: {S: 32, M: 16, L: 4}
+    val_fraction: 0.2
+    head_stage: {lr: 1.0e-3, max_epochs: 20, patience: 5, dropout: 0.1, weight_decay: 1.0e-4}
+    ft_stage: {encoder_lrs: [1.0e-6, 1.0e-5], head_lr: 1.0e-4, clipnorm: 1.0, warmup_epochs: 1,
+               decay_final_fraction: 0.1, max_epochs: 30, min_epochs: 5, patience: 5, weight_decay: 1.0e-4}
+    selection_metric: val_log_loss     # exact AUROC recorded as a secondary selection sensitivity
+    class_weight: null
+  sizes_embed: [S, M, L]
+  sizes_finetune: [S, M, L]
+
+stacking:                    # genuine nested OOF stacking (L6): bases refit inside each outer-training fold
+  inner_splits: 3
+  meta_C: 0.1
+  clip: 1.0e-6
+
+multimodal:                  # L7 bottleneck token encoder (WP6)
+  d_model: 64
+  n_latents: 16
+  n_fusion_layers: 2
+  n_heads: 4
+  key_dim: 16
+  ff_dim: 128
+  dropout: 0.1
+  block_dropout: 0.15
+  pat_size: S
+  pat_mode: frozen
+  batch_size: 8
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  clipnorm: 1.0
+  max_epochs: 30
+  min_epochs: 3
+  patience: 5
+  val_fraction: 0.2
+  pretrain: {epochs: 5, mask_frac: 0.15, lr: 3.0e-4}
+  lora: {rank: 4, lr_lora: 1.0e-5, lr_head: 1.0e-4, max_epochs: 10, patience: 3}
+  test_time_removal: [act, labs_core, labs_fasting, dxa, cognition]
+
+block_sets:
+  l2_blocks: [demo, ses, anthro, bp, grip, dxa, oral, smell_taste, cognition, labs_core, labs_fasting, metals, tobacco, substance, medical]
+  tierC_all: [tierC_klotho, tierC_nfl, tierC_folate_b12, tierC_hormones, tierC_pfas, tierC_phthalates, tierC_diet]
+
+# act: none | hand | pat_probe | pat_ft | stack | multimodal | controls. heavy = pat_ft/stack/multimodal (repeats_heavy).
+# overlap: true marks an explicitly flagged construct-overlap sensitivity (never part of primary comparisons).
+arms:
+  - {name: l0_demo__lr,            blocks: [demo], model: lr}
+  - {name: l0_demo__hgb,           blocks: [demo], model: hgb}
+  - {name: l1_ses__lr,             blocks: [demo, ses], model: lr}
+  - {name: l1_ses__hgb,            blocks: [demo, ses], model: hgb}
+  - {name: l2_tab__lr,             blocks: "@l2_blocks", model: lr}
+  - {name: l2_tab__hgb,            blocks: "@l2_blocks", model: hgb}
+  - {name: l2_tab_missind__lr,     blocks: "@l2_blocks", model: lr, options: {add_missing_indicators: true}}   # availability-indicator ablation
+  - {name: l2_tab_balanced__lr,    blocks: "@l2_blocks", model: lr, options: {class_weight: balanced}}        # balanced-loss ranking sensitivity
+  - {name: ctl_age_elig__lr,       blocks: [], act: controls, controls: age_eligibility, model: lr}           # design-only control
+  - {name: ctl_missing__lr,        blocks: [], act: controls, controls: missingness, model: lr}               # missingness-only control
+  - {name: l2o_func__hgb,          blocks: ["@l2_blocks", overlap_function], model: hgb, overlap: true}
+  - {name: l2o_sleep__hgb,         blocks: ["@l2_blocks", overlap_sleep], model: hgb, overlap: true}
+  - {name: l2o_both__hgb,          blocks: ["@l2_blocks", overlap_sleep, overlap_function], model: hgb, overlap: true}
+  - {name: l2p_phq9__hgb,          blocks: ["@l2_blocks", phq9], model: hgb, overlap: true}
+  - {name: l2p_phq8nosleep__hgb,   blocks: ["@l2_blocks", phq8_nosleep], model: hgb, overlap: true}
+  - {name: l3_act__lr,             blocks: [], act: hand, model: lr}
+  - {name: l3_act__hgb,            blocks: [], act: hand, model: hgb}
+  - {name: l3_demo_act__lr,        blocks: [demo], act: hand, model: lr}
+  - {name: l3_demo_act__hgb,       blocks: [demo], act: hand, model: hgb}
+  - {name: l3_tab_act__lr,         blocks: "@l2_blocks", act: hand, model: lr}
+  - {name: l3_tab_act__hgb,        blocks: "@l2_blocks", act: hand, model: hgb}
+  - {name: l3_tab_act_strictsleep__lr, blocks: "@l2_blocks", act: hand, model: lr, options: {act_feature_set: strict_sleep_bridge}}  # named sensitivity: main bout without PAXPREDM-4 bridging
+  - {name: l4_probe_S__lr,         blocks: [], act: pat_probe, pat_size: S, model: lr}
+  - {name: l4_probe_S_fixC__lr,    blocks: [], act: pat_probe, pat_size: S, model: lr, options: {probe_tuning: fixed}}
+  - {name: l4_probe_demo_S__lr,    blocks: [demo], act: pat_probe, pat_size: S, model: lr}
+  - {name: l4_probe_tab_S__lr,     blocks: "@l2_blocks", act: pat_probe, pat_size: S, model: lr}     # L4 + full L2
+  - {name: l4_probe_tab_S__hgb,    blocks: "@l2_blocks", act: pat_probe, pat_size: S, model: hgb}
+  - {name: l4_probe_M__lr,         blocks: [], act: pat_probe, pat_size: M, model: lr}
+  - {name: l4_probe_tab_M__lr,     blocks: "@l2_blocks", act: pat_probe, pat_size: M, model: lr}
+  - {name: l4_probe_L__lr,         blocks: [], act: pat_probe, pat_size: L, model: lr}
+  - {name: l4_probe_tab_L__lr,     blocks: "@l2_blocks", act: pat_probe, pat_size: L, model: lr}
+  - {name: l5_ft_S,                blocks: [], act: pat_ft, pat_size: S, model: staged}
+  - {name: l5_ft_M,                blocks: [], act: pat_ft, pat_size: M, model: staged}
+  # PAT-L fine-tuning: enabled for the GPU host (disabled in experiment.yaml for M3 run time only).
+  - {name: l5_ft_L,                blocks: [], act: pat_ft, pat_size: L, model: staged}
+  - {name: l6_stack_S,             blocks: [], act: stack, bases: [l2_tab__hgb, l5_ft_S], model: meta_lr}
+  - {name: l7_mm_S,                blocks: "@l2_blocks", act: multimodal, model: l7}
+  - {name: l2_tab_l7size__hgb,     blocks: "@l2_blocks", model: hgb, options: {matched_l7_protocol: true}}  # L7-matched training size / calibration boundary (sensitivity)
+  - {name: l7_mm_S_nodrop,         blocks: "@l2_blocks", act: multimodal, model: l7, options: {block_dropout: 0.0}}
+  - {name: l7_mm_S_mpt,            blocks: "@l2_blocks", act: multimodal, model: l7, options: {masked_pretrain: true}}
+  - {name: l7_mm_S_wear,           blocks: "@l2_blocks", act: multimodal, model: l7, options: {wear_token: true}}
+  - {name: l7_mm_S_design,         blocks: "@l2_blocks", act: multimodal, model: l7, options: {design_token: true}}
+  - {name: l7_mm_S_lora,           blocks: "@l2_blocks", act: multimodal, model: l7, options: {pat_mode: lora}}
+  # L8: Tier C add-ons (block level), to L2 HGB and to the prespecified L7 configuration
+  - {name: l8_tierC_all__hgb,      blocks: ["@l2_blocks", "@tierC_all"], model: hgb}
+  - {name: l8_klotho__hgb,         blocks: ["@l2_blocks", tierC_klotho], model: hgb}
+  - {name: l8_nfl__hgb,            blocks: ["@l2_blocks", tierC_nfl], model: hgb}
+  - {name: l8_folate_b12__hgb,     blocks: ["@l2_blocks", tierC_folate_b12], model: hgb}
+  - {name: l8_hormones__hgb,       blocks: ["@l2_blocks", tierC_hormones], model: hgb}
+  - {name: l8_pfas__hgb,           blocks: ["@l2_blocks", tierC_pfas], model: hgb}
+  - {name: l8_phthalates__hgb,     blocks: ["@l2_blocks", tierC_phthalates], model: hgb}
+  - {name: l8_diet__hgb,           blocks: ["@l2_blocks", tierC_diet], model: hgb}
+  - {name: l8_l7_tierC_all,        blocks: ["@l2_blocks", "@tierC_all"], act: multimodal, model: l7}
+  - {name: l8_l7_klotho,           blocks: ["@l2_blocks", tierC_klotho], act: multimodal, model: l7}
+  - {name: l8_l7_nfl,              blocks: ["@l2_blocks", tierC_nfl], act: multimodal, model: l7}
+  - {name: l8_l7_folate_b12,       blocks: ["@l2_blocks", tierC_folate_b12], act: multimodal, model: l7}
+  - {name: l8_l7_hormones,         blocks: ["@l2_blocks", tierC_hormones], act: multimodal, model: l7}
+  - {name: l8_l7_pfas,             blocks: ["@l2_blocks", tierC_pfas], act: multimodal, model: l7}
+  - {name: l8_l7_phthalates,       blocks: ["@l2_blocks", tierC_phthalates], act: multimodal, model: l7}
+  - {name: l8_l7_diet,             blocks: ["@l2_blocks", tierC_diet], act: multimodal, model: l7}
+
+# Prespecified comparison registry (frozen before any v2 result). Depression family = primary (Holm-adjusted if
+# p-values are produced); the same five contrasts for the other tasks = secondary; L8/ablations = exploratory.
+comparisons:
+  primary_task: depression
+  contrasts:
+    - {id: C1, a: l3_tab_act__lr,     b: l2_tab__lr,  question: "hand-crafted actigraphy adds to L2 (LR)"}
+    - {id: C2, a: l4_probe_tab_S__lr, b: l2_tab__lr,  question: "frozen PAT-S adds to L2 (LR)"}
+    - {id: C3, a: l6_stack_S,         b: l2_tab__hgb, question: "nested stack of L2 HGB + fine-tuned PAT-S vs L2 HGB"}
+    - {id: C4, a: l7_mm_S,            b: l2_tab__hgb, question: "L7 token fusion vs L2 HGB"}
+    - {id: C5, a: l7_mm_S,            b: l6_stack_S,  question: "L7 token fusion vs nested late fusion"}
+  exploratory:
+    - {id: E-L8-hgb, a_prefix: l8_, a_suffix: __hgb, b: l2_tab__hgb}
+    - {id: E-L8-l7, a_prefix: l8_l7_, b: l7_mm_S}
+    - {id: E-L7-ablation, a_prefix: l7_mm_S_, b: l7_mm_S}
+    - {id: E-controls, a_prefix: ctl_, b: l2_tab__lr}
+    - {id: E-C1-strictsleep, a_prefix: l3_tab_act_strictsleep__, b: l2_tab__lr}       # C1 under the strict sleep-bridge rule
+    - {id: E-C4-l7size, a_prefix: l7_mm_S, b: l2_tab_l7size__hgb}          # C4 (and L7 variants) vs L2 HGB fitted on L7's inner-fit rows
+    - {id: E-l7size-cost, a_prefix: l2_tab_l7size__hgb, b: l2_tab__hgb}      # what fewer training rows cost (or not) the HGB baseline
+    - {id: E-sleep-bridge, a_prefix: l3_tab_act_strictsleep__lr, b: l3_tab_act__lr}  # strict vs bridged (assumption check)
+    - {id: E-ftL-size, a_prefix: l5_ft_L, b: l5_ft_S}            # GPU run: PAT-L vs PAT-S fine-tuning (same protocol)
+    - {id: E-ftL-vs-probe, a_prefix: l5_ft_L, b: l4_probe_L__lr} # GPU run: fine-tuned vs frozen-probe PAT-L
+
+report:
+  estimand: mean-within-fold
+  age_bands: [[18, 39], [40, 59], [60, 200], [18, 19], [20, 39]]
+  min_class_n: 20
+  survey_weight: WTMEC2YR
+  n_boot_final: 10000
+
+# Job order (earlier groups finish first if the time budget runs out).
+schedule:
+  - {group: light,     arms_matching: ["l0_", "l1_", "l2_", "l2o_", "l2p_", "l3_", "ctl_", "l8_tierC", "l8_klotho", "l8_nfl", "l8_folate", "l8_hormones", "l8_pfas", "l8_phthalates", "l8_diet"]}
+  - {group: probes_S,  arms_matching: ["l4_probe_S", "l4_probe_demo_S", "l4_probe_tab_S"]}
+  - {group: ft_S,      arms_matching: ["l5_ft_S"], task_order: [depression, benzo, ssri, sleep_abnormal, sleep_disorder]}
+  - {group: stack_S,   arms_matching: ["l6_stack_S"], task_order: [depression, benzo, ssri, sleep_abnormal, sleep_disorder]}
+  - {group: l7,        arms_matching: ["l7_mm_S"], task_order: [depression, benzo, ssri, sleep_abnormal, sleep_disorder]}
+  - {group: probes_ML, arms_matching: ["l4_probe_M", "l4_probe_tab_M", "l4_probe_L", "l4_probe_tab_L"]}
+  - {group: l8_l7,     arms_matching: ["l8_l7_"]}
+  - {group: ft_M,      arms_matching: ["l5_ft_M"]}
+  - {group: ft_L,      arms_matching: ["l5_ft_L"], task_order: [depression, benzo, ssri, sleep_abnormal, sleep_disorder]}

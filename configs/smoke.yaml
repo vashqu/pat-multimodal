@@ -1,0 +1,51 @@
+# Scientific smoke v2: exercises every component end to end on a subsample with TOY schedules (NOT for results).
+# One-epoch-scale training cannot diagnose fine-tuning quality; no AUROC threshold applies.
+extends: experiment.yaml
+run: {name: scientific_smoke_v2, max_hours: 2.0, subsample: 1200, resource_interval_s: 2, min_avail_gb: 1.5}
+cv: {n_splits: 3, repeats_light: 2, repeats_heavy: 1, stratify: true}
+pat:
+  embed_batch_size: 32
+  finetune:
+    batch_size: {S: 16, M: 16, L: 2}
+    head_stage: {lr: 1.0e-3, max_epochs: 2, patience: 1, dropout: 0.1, weight_decay: 1.0e-4}
+    ft_stage: {encoder_lrs: [1.0e-6, 1.0e-5], head_lr: 1.0e-4, clipnorm: 1.0, warmup_epochs: 1,
+               decay_final_fraction: 0.1, max_epochs: 2, min_epochs: 1, patience: 1, weight_decay: 1.0e-4}
+multimodal:
+  max_epochs: 2
+  min_epochs: 1
+  patience: 1
+  pretrain: {epochs: 1, mask_frac: 0.15, lr: 3.0e-4}
+  lora: {rank: 4, lr_lora: 1.0e-5, lr_head: 1.0e-4, max_epochs: 1, patience: 1}
+  test_time_removal: [act, labs_core, dxa]
+arms:
+  - {name: l0_demo__lr,            blocks: [demo], model: lr}
+  - {name: l0_demo__hgb,           blocks: [demo], model: hgb}
+  - {name: l1_ses__hgb,            blocks: [demo, ses], model: hgb}
+  - {name: l2_tab__lr,             blocks: "@l2_blocks", model: lr}
+  - {name: l2_tab__hgb,            blocks: "@l2_blocks", model: hgb}
+  - {name: l2_tab_missind__lr,     blocks: "@l2_blocks", model: lr, options: {add_missing_indicators: true}, tasks: [depression]}
+  - {name: l2_tab_balanced__lr,    blocks: "@l2_blocks", model: lr, options: {class_weight: balanced}, tasks: [depression]}
+  - {name: ctl_age_elig__lr,       blocks: [], act: controls, controls: age_eligibility, model: lr, tasks: [depression]}
+  - {name: ctl_missing__lr,        blocks: [], act: controls, controls: missingness, model: lr, tasks: [depression]}
+  - {name: l2o_func__hgb,          blocks: ["@l2_blocks", overlap_function], model: hgb, overlap: true}
+  - {name: l2p_phq9__hgb,          blocks: ["@l2_blocks", phq9], model: hgb, overlap: true}
+  - {name: l2p_phq8nosleep__hgb,   blocks: ["@l2_blocks", phq8_nosleep], model: hgb, overlap: true}
+  - {name: l3_act__hgb,            blocks: [], act: hand, model: hgb}
+  - {name: l3_tab_act__lr,         blocks: "@l2_blocks", act: hand, model: lr}
+  - {name: l4_probe_S__lr,         blocks: [], act: pat_probe, pat_size: S, model: lr}
+  - {name: l4_probe_tab_S__lr,     blocks: "@l2_blocks", act: pat_probe, pat_size: S, model: lr}
+  - {name: l4_probe_tab_S__hgb,    blocks: "@l2_blocks", act: pat_probe, pat_size: S, model: hgb, tasks: [depression]}
+  - {name: l5_ft_S,                blocks: [], act: pat_ft, pat_size: S, model: staged, tasks: [depression]}
+  - {name: l6_stack_S,             blocks: [], act: stack, bases: [l2_tab__hgb, l5_ft_S], model: meta_lr, tasks: [depression]}
+  - {name: l7_mm_S,                blocks: "@l2_blocks", act: multimodal, model: l7, tasks: [depression]}
+  - {name: l7_mm_S_nodrop,         blocks: "@l2_blocks", act: multimodal, model: l7, options: {block_dropout: 0.0}, tasks: [depression]}
+  - {name: l7_mm_S_mpt,            blocks: "@l2_blocks", act: multimodal, model: l7, options: {masked_pretrain: true}, tasks: [depression]}
+  - {name: l7_mm_S_lora,           blocks: "@l2_blocks", act: multimodal, model: l7, options: {pat_mode: lora}, tasks: [depression]}
+  - {name: l8_klotho__hgb,         blocks: ["@l2_blocks", tierC_klotho], model: hgb}
+  - {name: l8_l7_klotho,           blocks: ["@l2_blocks", tierC_klotho], act: multimodal, model: l7, tasks: [depression]}
+schedule:
+  - {group: light,  arms_matching: ["l0_", "l1_", "l2_", "l2o_", "l2p_", "l3_", "ctl_", "l8_klotho"]}
+  - {group: probes, arms_matching: ["l4_"]}
+  - {group: ft_S,   arms_matching: ["l5_ft_S"]}
+  - {group: stack,  arms_matching: ["l6_"]}
+  - {group: l7,     arms_matching: ["l7_", "l8_l7"]}

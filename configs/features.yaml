@@ -1,0 +1,269 @@
+# FEATURE DICTIONARY v2 for NHANES 2013-14 (suffix _H). schema: features-v2-dictionary-categorical
+# Frozen BEFORE any v2 model was fitted. Changes from v1 (configs archived in outputs/scientific_audit/
+# baseline_pre_implementation/features_v1.yaml) are listed in docs/SPEC_DEVIATIONS.md / RESOLUTION_LEDGER.md.
+#
+# var spec:  {name, file, col, kind?, na?, op?, domain?, eligible?, units?}  raw column
+#            {name, fn, args?, kind?, domain?, deps?}                       derived (registry pat_mm/data/features.py)
+#   kind:     numeric (default) | ordinal (numeric with explicitly assumed order) | categorical (nominal, one-hot for
+#             LR, native categorical for HGB, embedding for L7)
+#   na:       key of na_sets: codes of THIS column that are refusal/don't-know (never a global sentinel list)
+#   op:       identity | yesno (1->1, 2->0) | male (RIAGENDR 1->1, 2->0) | log | log1p
+#   domain:   valid values AFTER na masking and BEFORE op: {range: [lo, hi]} or {categories: [...]}.
+#             A value outside the domain stops the build (no guessing of undocumented codes).
+#   eligible: {min_age, max_age} design eligibility of the source item (codebook, verified empirically on raw files:
+#             no observed value outside it). Used for availability reasons, never as a predictor.
+# block keys: tier, subsample (true if the source file is a selected subsample), weight (component weight
+#             variable@file to use for observed-subsample survey analyses), citation file(s).
+# Blocks `overlap_*` and `phq*` share constructs with labels and enter only explicitly flagged overlap arms.
+codebook_url: "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/{file}.htm"
+
+na_sets:
+  c79: [7, 9]
+  c7799: [77, 99]
+  c777: [777, 999]
+
+files_extra: [DPQ_H, RXQ_RX_H, RXQ_DRUG, SLQ_H, PAXDAY_H, PAXHD_H]   # labels, design, actigraphy provenance
+
+survey:
+  design_file: DEMO_H
+  design: [SDMVSTRA, SDMVPSU]
+  weights:            # source-qualified names; identical names across files are verified equal before merging
+    - {name: WTINT2YR, file: DEMO_H}
+    - {name: WTMEC2YR, file: DEMO_H}
+    - {name: WTSAF2YR, file: GLU_H, also_in: [INS_H, TRIGLY_H]}   # fasting subsample
+    - {name: WTSH2YR, file: PBCD_H}                               # blood metals subsample
+    - {name: WTSB2YR__PFAS_H, file: PFAS_H, col: WTSB2YR}          # one-third serum subsample B (PFAS)
+    - {name: WTSB2YR__PHTHTE_H, file: PHTHTE_H, col: WTSB2YR}      # one-third urine subsample B (phthalates)
+    - {name: WTSSNH2Y, file: SSSNFL_H}                            # NfL half sample, ages 20-75
+    - {name: WTDRD1, file: DR1TOT_H}
+    - {name: WTDR2D, file: DR1TOT_H}
+  no_weight_note: {SSKL_H: "klotho surplus-serum file carries no weight column; use analytic notes, none invented"}
+
+blocks:
+  # ------------------------------------------------------------------ core / Tier A
+  demo:
+    tier: A
+    vars:
+      - {name: age,  file: DEMO_H, col: RIDAGEYR, units: years, domain: {range: [0, 80]}}       # 80 = top-code
+      - {name: male, file: DEMO_H, col: RIAGENDR, op: male, domain: {categories: [1, 2]}}
+
+  race:   # context only; NOT in default arms (proxy for many unmeasured factors)
+    tier: context
+    vars:
+      - {name: race3, file: DEMO_H, col: RIDRETH3, kind: categorical, domain: {categories: [1, 2, 3, 4, 6, 7]}}
+
+  ses:
+    tier: A
+    vars:
+      - {name: income_poverty_ratio, file: DEMO_H, col: INDFMPIR, domain: {range: [0, 5]}}    # 5 = top-code
+      - {name: education,  file: DEMO_H, col: DMDEDUC2, na: c79, kind: categorical, domain: {categories: [1, 2, 3, 4, 5]}, eligible: {min_age: 20}}
+      - {name: marital,    file: DEMO_H, col: DMDMARTL, na: c7799, kind: categorical, domain: {categories: [1, 2, 3, 4, 5, 6]}, eligible: {min_age: 20}}
+      - {name: food_security_adult, file: FSQ_H, col: FSDAD, kind: ordinal, domain: {categories: [1, 2, 3, 4]}}   # full..very low
+      - {name: home_tenure, file: HOQ_H, col: HOQ065, na: c79, kind: categorical, domain: {categories: [1, 2, 3]}}
+
+  anthro:
+    tier: A
+    vars:
+      - {name: bmi,   file: BMX_H, col: BMXBMI, units: kg/m2, domain: {range: [10, 90]}}
+      - {name: waist, file: BMX_H, col: BMXWAIST, units: cm, domain: {range: [30, 200]}}
+
+  grip:
+    tier: A
+    vars:
+      - {name: grip_kg,      file: MGX_H, col: MGDCGSZ, units: kg, domain: {range: [0, 200]}, eligible: {min_age: 6}}
+      - {name: grip_per_bmi, fn: grip_per_bmi, deps: [grip_kg, bmi]}
+
+  tobacco:
+    tier: A
+    vars:
+      - {name: cotinine_ng_ml, file: COT_H, col: LBXCOT, op: log1p, units: log1p(ng/mL), domain: {range: [0, 5000]}, eligible: {min_age: 3}}
+      - {name: smoking_status, fn: smoking_status, kind: categorical, eligible: {min_age: 18}}
+
+  substance:
+    tier: A
+    vars:
+      - {name: alcohol_12_drinks_year, file: ALQ_H, col: ALQ101, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 18}}
+      - {name: alcohol_drinks_per_day, file: ALQ_H, col: ALQ130, na: c777, domain: {range: [1, 30]}, eligible: {min_age: 18}}
+      - {name: marijuana_ever,         file: DUQ_H, col: DUQ200, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 18, max_age: 59}}
+      - {name: hard_drug_ever,         file: DUQ_H, col: DUQ240, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 18, max_age: 69}}
+
+  medical:       # self-reported diagnoses
+    tier: A
+    vars:
+      - {name: hypertension_told, file: BPQ_H, col: BPQ020, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 16}}
+      - {name: high_chol_told,    file: BPQ_H, col: BPQ080, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 16}}
+      - {name: diabetes_told,     file: DIQ_H, col: DIQ010, na: c79, kind: categorical, domain: {categories: [1, 2, 3]}}  # 3 = borderline, its own category
+      - {name: comorbidity_count,      fn: comorbidity_count, eligible: {min_age: 1}}   # positives among answered items (item gates differ: 1+, 16+, 20+)
+      - {name: comorbidity_n_answered, fn: comorbidity_n_answered, eligible: {min_age: 1}}   # denominator (coverage)
+
+  # ------------------------------------------------------------------ Tier B
+  bp:
+    tier: B
+    vars:   # primary protocol: mean of available readings, diastolic 0 (sounds to zero) excluded; <30 cutoff = sensitivity
+      - {name: sbp_mean, fn: bp_sys_mean, eligible: {min_age: 8}}
+      - {name: dbp_mean, fn: bp_dia_mean, args: {min_valid: 1}, eligible: {min_age: 8}}
+      - {name: pulse,    file: BPX_H, col: BPXPLS, domain: {range: [30, 220]}, eligible: {min_age: 8}}
+
+  bp_sensitivity:   # not in default arms
+    tier: sensitivity
+    vars:
+      - {name: dbp_mean_lt30_excluded, fn: bp_dia_mean, args: {min_valid: 30}, eligible: {min_age: 8}}
+
+  dxa:           # ages 8-59 only; DXA exam
+    tier: B
+    subsample: true
+    vars:
+      - {name: dxa_total_fat_pct, file: DXX_H,   col: DXDTOPF, domain: {range: [0, 100]}, eligible: {min_age: 8, max_age: 59}}
+      - {name: dxa_trunk_fat_pct, file: DXX_H,   col: DXDTRPF, domain: {range: [0, 100]}, eligible: {min_age: 8, max_age: 59}}
+      - {name: dxa_android_gynoid, file: DXXAG_H, col: DXXAGRAT, domain: {range: [0, 5]}, eligible: {min_age: 8, max_age: 59}}
+      - {name: dxa_vat_mass,      file: DXXAG_H, col: DXXVFATM, units: g, domain: {range: [0, 5000]}, eligible: {min_age: 8, max_age: 59}}
+      - {name: dxa_alm_kg,        fn: dxa_alm_kg, eligible: {min_age: 8, max_age: 59}}
+      - {name: dxa_alm_per_bmi,   fn: dxa_alm_per_bmi, deps: [dxa_alm_kg, bmi], eligible: {min_age: 8, max_age: 59}}
+
+  oral:
+    tier: B
+    vars:
+      - {name: n_teeth_missing, fn: n_teeth_missing}
+
+  smell_taste:   # questionnaire, ages 40+
+    tier: B
+    vars:
+      - {name: smell_problem, file: CSQ_H, col: CSQ010, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 40}}
+      - {name: taste_problem, file: CSQ_H, col: CSQ080, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 40}}
+
+  cognition:     # ages 60+; scores are valid values (no 7/9 refusal coding), low/zero scores retained
+    tier: B
+    vars:
+      - {name: cerad_delayed_recall, file: CFQ_H, col: CFDCSR, domain: {range: [0, 10]}, eligible: {min_age: 60}}
+      - {name: animal_fluency,       file: CFQ_H, col: CFDAST, domain: {range: [0, 100]}, eligible: {min_age: 60}}
+      - {name: dsst,                 file: CFQ_H, col: CFDDS,  domain: {range: [0, 133]}, eligible: {min_age: 60}}
+
+  labs_core:
+    tier: B
+    vars:
+      - {name: vitamin_d_nmol_l, file: VID_H,    col: LBXVIDMS, domain: {range: [0, 500]}, eligible: {min_age: 1}}
+      - {name: hba1c,            file: GHB_H,    col: LBXGH,    domain: {range: [2, 20]}, eligible: {min_age: 12}}
+      - {name: hdl,              file: HDL_H,    col: LBDHDD,   domain: {range: [5, 250]}, eligible: {min_age: 6}}
+      - {name: total_chol,       file: TCHOL_H,  col: LBXTC,    domain: {range: [40, 1000]}, eligible: {min_age: 6}}
+      - {name: wbc,              file: CBC_H,    col: LBXWBCSI, domain: {range: [0.5, 100]}, eligible: {min_age: 1}}
+      - {name: nlr,              fn: nlr, eligible: {min_age: 1}}
+      - {name: plr,              fn: plr, eligible: {min_age: 1}}
+      - {name: hemoglobin,       file: CBC_H,    col: LBXHGB,   domain: {range: [3, 25]}, eligible: {min_age: 1}}
+      - {name: albumin,          file: BIOPRO_H, col: LBXSAL,   domain: {range: [1, 7]}, eligible: {min_age: 12}}
+      - {name: creatinine,       file: BIOPRO_H, col: LBXSCR,   domain: {range: [0.1, 25]}, eligible: {min_age: 12}}
+      - {name: uric_acid,        file: BIOPRO_H, col: LBXSUA,   domain: {range: [0.1, 20]}, eligible: {min_age: 12}}
+      - {name: alt,              file: BIOPRO_H, col: LBXSATSI, op: log1p, domain: {range: [0, 3000]}, eligible: {min_age: 12}}
+      - {name: ggt,              file: BIOPRO_H, col: LBXSGTSI, op: log1p, domain: {range: [0, 5000]}, eligible: {min_age: 12}}
+
+  labs_fasting:  # morning fasting subsample (split from labs_core so "routine labs available" no longer hides it)
+    tier: B
+    subsample: true
+    weight: WTSAF2YR
+    vars:
+      - {name: glucose_fasting,  file: GLU_H,    col: LBXGLU,   domain: {range: [20, 700]}, eligible: {min_age: 12}}
+      - {name: insulin,          file: INS_H,    col: LBXIN, op: log1p, domain: {range: [0, 1000]}, eligible: {min_age: 12}}
+      - {name: homa_ir,          fn: homa_ir, eligible: {min_age: 12}}
+      - {name: triglycerides,    file: TRIGLY_H, col: LBXTR, op: log1p, domain: {range: [5, 6000]}, eligible: {min_age: 12}}
+
+  metals:
+    tier: B
+    subsample: true
+    weight: WTSH2YR
+    vars:
+      - {name: blood_cadmium, file: PBCD_H, col: LBXBCD, op: log, domain: {range: [0, 50]}, eligible: {min_age: 1}}
+      - {name: blood_lead,    file: PBCD_H, col: LBXBPB, op: log, domain: {range: [0, 100]}, eligible: {min_age: 1}}
+      - {name: blood_mercury, file: PBCD_H, col: LBXTHG, op: log, domain: {range: [0, 100]}, eligible: {min_age: 1}}
+
+  # ------------------------------------------------------------------ construct overlap (flagged arms only)
+  overlap_sleep:
+    tier: overlap
+    vars:
+      - {name: sleep_hours,         file: SLQ_H, col: SLD010H, na: c7799, domain: {range: [2, 12]}, eligible: {min_age: 16}}  # 12 = top-code
+      - {name: sleep_trouble_told,  file: SLQ_H, col: SLQ050, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 16}}
+      - {name: sleep_disorder_told, file: SLQ_H, col: SLQ060, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 16}}
+
+  overlap_function:
+    tier: overlap
+    vars:
+      - {name: self_rated_health,   file: HSQ_H, col: HSD010, na: c79, kind: ordinal, domain: {categories: [1, 2, 3, 4, 5]}, eligible: {min_age: 12}}
+      - {name: pfq_n_difficulty,    fn: pfq_n_difficulty, eligible: {min_age: 20}}
+      - {name: pfq_memory_problem,  file: PFQ_H, col: PFQ057, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 20}}
+      - {name: pfq_limited_work,    file: PFQ_H, col: PFQ049, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 20}}
+      - {name: dlq_concentrating,   file: DLQ_H, col: DLQ040, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 5}}
+      - {name: dlq_walking,         file: DLQ_H, col: DLQ050, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 5}}
+      - {name: dlq_dressing,        file: DLQ_H, col: DLQ060, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 5}}
+      - {name: dlq_errands,         file: DLQ_H, col: DLQ080, na: c79, op: yesno, domain: {categories: [1, 2]}, eligible: {min_age: 5}}
+
+  phq9:           # full PHQ total: flagged enrichment for medication tasks only; forbidden for depression and sleep tasks
+    tier: flagged
+    vars:
+      - {name: phq9_total, fn: phq9_total, eligible: {min_age: 18}}
+
+  phq8_nosleep:   # PHQ total without item 3 (sleep): flagged overlap sensitivity for sleep tasks only
+    tier: flagged
+    vars:
+      - {name: phq8_no_sleep_item, fn: phq8_no_sleep_item, eligible: {min_age: 18}}
+
+  # ------------------------------------------------------------------ Tier C add-on (fragile literature)
+  tierC_klotho:
+    tier: C
+    subsample: true
+    vars:
+      - {name: klotho_pg_ml, file: SSKL_H, col: SSKLOTH, op: log, domain: {range: [1, 10000]}, eligible: {min_age: 40, max_age: 79}}
+
+  tierC_nfl:
+    tier: C
+    subsample: true
+    weight: WTSSNH2Y
+    vars:
+      - {name: nfl_pg_ml, file: SSSNFL_H, col: SSSNFL, op: log, domain: {range: [0.1, 5000]}, eligible: {min_age: 20, max_age: 75}}
+
+  tierC_folate_b12:
+    tier: C
+    vars:
+      - {name: serum_folate_nmol_l, file: FOLFMS_H, col: LBDFOTSI, domain: {range: [0, 5000]}, eligible: {min_age: 1}}
+      - {name: rbc_folate_nmol_l,   file: FOLATE_H, col: LBDRFOSI, domain: {range: [0, 20000]}, eligible: {min_age: 1}}   # 777/999 are real values here
+      - {name: b12_pmol_l,          file: VITB12_H, col: LBDB12SI, domain: {range: [0, 50000]}, eligible: {min_age: 19}}
+      - {name: mma_nmol_l,          file: MMA_H,    col: LBXMMASI, op: log, domain: {range: [1, 20000]}, eligible: {min_age: 19}}
+
+  tierC_hormones:
+    tier: C
+    vars:
+      - {name: testosterone_ng_dl, file: TST_H, col: LBXTST, op: log, domain: {range: [0, 5000]}, eligible: {min_age: 6}}
+      - {name: estradiol_pg_ml,    file: TST_H, col: LBXEST, op: log, domain: {range: [0, 5000]}, eligible: {min_age: 6}}
+      - {name: shbg_nmol_l,        file: TST_H, col: LBXSHBG, op: log, domain: {range: [0, 5000]}, eligible: {min_age: 6}}
+
+  tierC_pfas:
+    tier: C
+    subsample: true
+    weight: WTSB2YR__PFAS_H
+    vars:
+      - {name: pfas_pfna, file: PFAS_H, col: LBXPFNA, op: log, domain: {range: [0, 500]}, eligible: {min_age: 12}}
+      - {name: pfas_pfde, file: PFAS_H, col: LBXPFDE, op: log, domain: {range: [0, 500]}, eligible: {min_age: 12}}
+      - {name: pfas_pfhs, file: PFAS_H, col: LBXPFHS, op: log, domain: {range: [0, 500]}, eligible: {min_age: 12}}
+      - {name: pfas_mpah, file: PFAS_H, col: LBXMPAH, op: log, domain: {range: [0, 500]}, eligible: {min_age: 12}}
+
+  tierC_phthalates:
+    tier: C
+    subsample: true
+    weight: WTSB2YR__PHTHTE_H
+    vars:
+      - {name: phth_mep, file: PHTHTE_H, col: URXMEP, op: log, domain: {range: [0, 100000]}, eligible: {min_age: 6}}
+      - {name: phth_mbp, file: PHTHTE_H, col: URXMBP, op: log, domain: {range: [0, 100000]}, eligible: {min_age: 6}}
+      - {name: phth_mib, file: PHTHTE_H, col: URXMIB, op: log, domain: {range: [0, 100000]}, eligible: {min_age: 6}}
+      - {name: phth_mzp, file: PHTHTE_H, col: URXMZP, op: log, domain: {range: [0, 100000]}, eligible: {min_age: 6}}
+      - {name: phth_ecp, file: PHTHTE_H, col: URXECP, op: log, domain: {range: [0, 100000]}, eligible: {min_age: 6}}
+      - {name: phth_mhh, file: PHTHTE_H, col: URXMHH, op: log, domain: {range: [0, 100000]}, eligible: {min_age: 6}}
+      - {name: phth_moh, file: PHTHTE_H, col: URXMOH, op: log, domain: {range: [0, 100000]}, eligible: {min_age: 6}}
+      - {name: urine_creatinine, file: PHTHTE_H, col: URXUCR, domain: {range: [1, 2000]}, eligible: {min_age: 6}}
+
+  tierC_diet:      # first 24-h recall, reliable complete recalls only (DR1DRSTZ == 1)
+    tier: C
+    weight: WTDRD1
+    vars:
+      - {name: diet_kcal,        fn: dr1_valid, args: {col: DR1TKCAL}}
+      - {name: diet_caffeine_mg, fn: dr1_valid, args: {col: DR1TCAFF}}
+      - {name: diet_fiber_g,     fn: dr1_valid, args: {col: DR1TFIBE}}
+      - {name: diet_sugar_g,     fn: dr1_valid, args: {col: DR1TSUGR}}
+      - {name: diet_epa_g,       fn: dr1_valid, args: {col: DR1TP205}}
+      - {name: diet_dha_g,       fn: dr1_valid, args: {col: DR1TP226}}

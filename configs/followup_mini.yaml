@@ -1,0 +1,19 @@
+# Follow-up review miniature integration (2026-11-13): ONLY the arms whose training code changed (L7 checkpoint v2,
+# matched-training-size baseline, strict sleep-bridge feature set) plus their registered references, depression only,
+# one repeat, toy schedules. Wiring evidence, NOT results.
+extends: smoke.yaml
+run: {name: followup_mini_v1, max_hours: 1.0, subsample: 1200, resource_interval_s: 2, min_avail_gb: 1.5}
+cv: {n_splits: 3, repeats_light: 1, repeats_heavy: 1, stratify: true}
+arms:
+  - {name: l2_tab__lr,                 blocks: "@l2_blocks", model: lr, tasks: [depression]}
+  - {name: l2_tab__hgb,                blocks: "@l2_blocks", model: hgb, tasks: [depression]}
+  - {name: l3_tab_act__lr,             blocks: "@l2_blocks", act: hand, model: lr, tasks: [depression]}
+  - {name: l3_tab_act_strictsleep__lr, blocks: "@l2_blocks", act: hand, model: lr, options: {act_feature_set: strict_sleep_bridge}, tasks: [depression]}
+  - {name: l2_tab_l7size__hgb,         blocks: "@l2_blocks", model: hgb, options: {matched_l7_protocol: true}, tasks: [depression]}
+  - {name: l8_klotho__hgb,             blocks: ["@l2_blocks", tierC_klotho], model: hgb, tasks: [depression]}
+  - {name: l7_mm_S,                    blocks: "@l2_blocks", act: multimodal, model: l7, tasks: [depression]}
+  - {name: l7_mm_S_lora,               blocks: "@l2_blocks", act: multimodal, model: l7, options: {pat_mode: lora}, tasks: [depression]}
+  - {name: l8_l7_klotho,               blocks: ["@l2_blocks", tierC_klotho], act: multimodal, model: l7, tasks: [depression]}
+schedule:
+  - {group: light,  arms_matching: ["l2_", "l3_", "l8_klotho"]}
+  - {group: l7,     arms_matching: ["l7_", "l8_l7"]}

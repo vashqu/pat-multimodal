@@ -1,0 +1,43 @@
+# --- Data, weights and results: never commit (size and data-use terms) ---
+data_raw/
+data_proc/
+outputs/
+weights/
+*.h5
+*.keras
+*.npz
+*.npy
+*.parquet
+*.xpt
+*.XPT
+*.csv.xz
+docs/
+
+# Upstream PAT tutorial notebooks (CC BY 4.0; obtain from the upstream repository)
+(Updated_*)_*.ipynb
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ipynb_checkpoints/
+.mypy_cache/
+.ruff_cache/
+
+# --- Secrets and local settings ---
+.env
+.env.*
+*.pem
+credentials*.json
+.claude/settings.local.json
+
+# --- OS / editors ---
+.DS_Store
+.vscode/
+.idea/
+*.swp

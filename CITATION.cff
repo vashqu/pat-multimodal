@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and also cite the PAT paper and data sources listed in README.md."
+title: "PAT multimodal: incremental predictive value of wrist actigraphy beyond NHANES tabular data"
+type: software
+authors:
+  - family-names: "CHATZITOLIOS"
+    given-names: "VASILEIOS KLEARCHOS"
+version: 0.1.0
+date-released: 2026-12-21
+license: MIT
+repository-code: "<GITHUB URL>"
+references:
+  - type: article
+    title: "A Foundation Model for Wearable Movement Data in Mental Health Research"
+    authors:
+      - family-names: Ruan
+        given-names: Franklin Y.
+      - family-names: Zhang
+        given-names: Aiwei
+      - family-names: Oh
+        given-names: Jenny Y.
+      - family-names: Jin
+        given-names: SouYoung
+      - family-names: Jacobson
+        given-names: Nicholas C.
+    journal: "IEEE Journal of Biomedical and Health Informatics"
+    year: 2026
+    doi: 10.1109/JBHI.2026.3694809
+  - type: dataset
+    title: "Minute level step counts and physical activity data from the National Health and Nutrition Examination Survey (NHANES) 2011-2014"
+    authors:
+      - family-names: Koffman
+        given-names: Lily
+      - family-names: Muschelli
+        given-names: John
+    version: 1.0.2
+    publisher:
+      name: PhysioNet
+    year: 2026
+    doi: 10.13026/d7sw-f662
+  - type: dataset
+    title: "National Health and Nutrition Examination Survey Data, 2013-2014"
+    authors:
+      - name: "Centers for Disease Control and Prevention, National Center for Health Statistics"
+    url: "https://wwwn.cdc.gov/nchs/nhanes/"

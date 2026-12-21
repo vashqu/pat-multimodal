@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pat_mm"
+version = "0.1.0"
+description = "Multimodal (actigraphy + NHANES tabular) prediction with PAT, local TF/Keras pipeline"
+requires-python = ">=3.12"
+# Core numerical stack pinned to the tested versions (full lock: requirements.lock.txt).
+dependencies = [
+  "tensorflow==2.21.0", "keras==3.15.1", "scikit-learn==1.9.1", "pandas==3.1.1", "numpy==2.5.4", "pyarrow", "pyyaml",
+  "psutil", "h5py", "matplotlib", "scipy", "tqdm", "requests", "nbformat", "ipykernel", "pytest",
+]
+
+[tool.setuptools]
+packages = ["pat_mm", "pat_mm.data", "pat_mm.models", "pat_mm.utils"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]
