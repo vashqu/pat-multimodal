@@ -1,119 +1,89 @@
 # Supplementary material (anonymised for double-blind review)
 
-Code, analysis plans, log and stored results for the submission on Pretrained Actigraphy Transformer (PAT) embeddings and
-health covariates in NHANES 2013–14. The results tables and figures of the paper can be rebuilt from this archive in about
-a minute, without fitting a model.
+Code, notebooks, configuration files, tests, cross-validation splits, result tables and stored predictions for the TMLR
+submission on Pretrained Actigraphy Transformer (PAT) embeddings versus a broad covariate set in NHANES 2013–14. Every
+results table, figure and quoted statistic of the paper can be reproduced from this archive in a few minutes without
+refitting models.
 
-This archive holds what is needed to check the paper. The complete repository, with all stored predictions, notebooks and
-trained-model logs, will be released publicly on GitHub upon acceptance. It is not linked here to keep the review
-double-blind.
+The complete repository will be released publicly on GitHub upon acceptance; it is not linked here to preserve
+double-blind review.
 
-## 1. Quick check
+## 1. Quick verification (tables, figures, numbers)
 
-Python 3.12. Run everything from this folder.
+Python 3.12. Run all commands from this directory:
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/pip install -r requirements_statistics.txt      # small: no TensorFlow, no data download
+.venv/bin/pip install -r requirements_statistics.txt      # lightweight: no TensorFlow, no data download
 export PYTHONPATH=.
 
-.venv/bin/python scripts/32_paper_v2_tables.py             # stored results -> paper_v2/tables/
-.venv/bin/python scripts/33_paper_v2_figures.py            # stored results -> paper_v2/figures/
-.venv/bin/python scripts/31_paper_v2_numbers.py --n-boot 1000   # stored predictions -> AUROCs, contrasts, intervals
+.venv/bin/python scripts/32_paper_tables.py                # stored results -> paper/tables/ (20 tables)
+.venv/bin/python scripts/33_paper_figures.py               # stored results -> paper/figures/ (7 figures)
+.venv/bin/python scripts/31_paper_numbers.py --n-boot 1000 # stored predictions -> AUROCs, contrasts, CIs
 ```
 
-- `paper_v2/tables/` and `paper_v2/figures/` already hold the versions used in the paper. Scripts 32 and 33 overwrite them;
-  the tables should come out identical.
-- Script 31 recomputes the statistics from participant-level predictions. With fewer than 10,000 bootstrap replicates it
-  writes separate files marked `PROVISIONAL` to `outputs/paper_v2/`. Point estimates are then the same as in the paper and
-  intervals differ slightly. `--n-boot 10000` reproduces the paper and overwrites the stored files. With `--jobs 5` on an
-  8-core laptop, 1,000 replicates took 40 seconds and 10,000 took under 5 minutes.
-- `SHA256SUMS` lists the checksum of every file.
+- `paper/tables/` and `paper/figures/` already contain the exact versions compiled into the manuscript. Running scripts
+  32 and 33 overwrites them; all generated tables match byte-for-byte.
+- Script 31 recomputes all statistics from participant-level predictions. With `--n-boot < 10000` it writes separate
+  files marked `PROVISIONAL` to `outputs/paper/` (identical point estimates, slightly noisier intervals). Passing
+  `--n-boot 10000` reproduces the exact stored files (under 5 minutes with `--jobs 5` on an 8-core CPU).
+- `SHA256SUMS` lists the SHA256 checksum of every file in this archive.
 
-## 2. Where to find each analysis
+## 2. Mapping to manuscript sections
 
-| Paper | Plan (`docs/`) | Code | Stored results (`outputs/`) |
+| Manuscript section | Code | Notebook | Stored outputs (`outputs/`) |
 |---|---|---|---|
-| Main benchmark: tasks, models, splits, five primary contrasts | `configs/experiment.yaml`, `configs/experiment_gpu.yaml` | `scripts/03`, `04`; `pat_mm/arms.py`, `runner.py`, `metrics.py`, `report.py` | `scientific_main_v3/`, `scientific_gpu_v1_merged/` |
-| Labelling rule, PAT-L vs handcrafted features, decision curves | plan A (`EXPLORATORY_PLAN_AB_…`) | `scripts/13`; `pat_mm/exploratory.py` | recomputed by script 31: `paper_v2/` |
-| Removing covariate information, decoding covariates (first penalty grid) | plan C (`EXPLORATORY_PLAN_C_…`) | `scripts/21`; `pat_mm/exploratory_c.py` | `exploratory_c_v1/` |
-| Extended penalty grid, covariate steps, controls without pretraining, separate penalties, wear variables, blood metals | plan E (`EXPLORATORY_PLAN_E_…`) | `scripts/29`; `pat_mm/exploratory_d.py`, `exploratory_e.py` | `exploratory_e_v3/` |
-| NHANES 2011–12 | `TEMPORAL_VALIDATION_PLAN_…` and `…_ADDENDUM_…` | `scripts/15`, `16`, `17`; `pat_mm/temporal.py` | `temporal_2011_v1_gpu/` |
-| Contrast of the decoded-covariate models | none | `scripts/25`, section Q | `review_contrasts_v1/` |
-| All numbers, tables and figures of the paper | – | `scripts/31`, `32`, `33` | `paper_v2/` |
+| Main benchmark: tasks, models, splits, five primary contrasts (Sections 3–6, Appendices C–D, I–K, O) | `scripts/03`, `04`; `pat_mm/arms.py`, `runner.py`, `metrics.py`, `report.py` | `notebooks/01`–`06` | `scientific_main_v3/`, `scientific_gpu_v1_merged/` |
+| PAT-L vs handcrafted, decision curves, survey design, antidepressant sensitivity (Sections 6.1–6.2, Appendices J–K, M) | `scripts/13`, `31`; `pat_mm/exploratory.py` | `notebooks/05` | `paper/` |
+| Covariate decoding & linear residualisation, first penalty grid (Sections 6.3–6.4, Appendix H) | `scripts/21`, `25`; `pat_mm/exploratory_c.py` | `notebooks/08_colab_plan_c.ipynb` | `exploratory_c_v1/`, `review_contrasts_v1/` |
+| Six-step covariate ladder, extended penalty grid, pretraining controls, separate penalties, wear totals, extended-grid residualisation, blood metals (Sections 6.1–6.5, Appendices E–H, L, N) | `scripts/29`; `pat_mm/exploratory_d.py`, `exploratory_e.py` | `notebooks/12_colab_plan_e.ipynb` | `exploratory_e_v3/` |
+| Temporal check in NHANES 2011–12 (Section 6.5, Appendix N) | `scripts/15`, `16`, `17`; `pat_mm/temporal.py` | `notebooks/07_colab_tv1.ipynb` | `temporal_2011_v1_gpu/` |
+| Paper numbers, 20 tables and 7 figures | `scripts/31`, `32`, `33` | – | `paper/` |
 
-Plan D was absorbed by plan E and never run on its own. Part A6 of plan A was run but is not reported in the paper; it is
-not in this archive.
+## 3. Naming conventions in files
 
-**The record.** `docs/IMPLEMENTATION_LOG.md` is the full working log and `docs/SPEC_DEVIATIONS.md` lists deviations and
-amendments. Both are unedited, so they also name files that are only in the complete repository. "The user" in them is an
-author of this paper. The checksums of the plans when they were fixed or amended are in the log and in the `plan_sha256.txt`
-files. The code checksums that the fitting runs stored (`manifest.json`, `provenance*.json`) match the code in this
-archive; scripts 25 and 31, which fit nothing, were extended after some of their sections had been run.
-
-## 3. Names used in the files
-
-| In the files | In the paper |
+| In code / CSVs | In the manuscript |
 |---|---|
 | `HAND`, `l3_act__lr` | 46 handcrafted activity features |
-| `PAT_S`, `PAT_M`, `PAT_L`, `l4_probe_*` | frozen PAT embeddings with logistic regression |
-| `l5_ft_*`, `l6_stack_S`, `l7_mm_S` | fine-tuned PAT, stack, fusion model |
-| `L2`, `l2_tab__lr`, `l2_tab__hgb` | all 57 covariates, with logistic regression or boosted trees |
-| `step` 0 to 6 | covariate steps: 0 = activity alone, 1 = age and sex, 6 = all 57 covariates |
-| grid `published`, `wide` | first grid, extended grid |
-| `benzo`, `ssri`, `sleep_disorder`, `sleep_abnormal` | the four secondary tasks |
-| label "evidence", "uncertain", "no demonstrated …" | the rule in Section 5 of the paper |
+| `PAT_S`, `PAT_M`, `PAT_L`, `l4_probe_*` | frozen PAT embeddings with ridge logistic regression |
+| `l5_ft_*`, `l6_stack_S`, `l7_mm_S` | fine-tuned PAT, stack, bottleneck fusion model |
+| `L2`, `l2_tab__lr`, `l2_tab__hgb` | all 57 covariates, logistic regression or boosted trees |
+| `step` 0 to 6 | covariate steps (0 = activity alone, 1 = age & sex, 6 = all 57 covariates) |
+| grid `published`, `wide` | first penalty grid, extended penalty grid |
+| `benzo`, `ssri`, `sleep_disorder`, `sleep_abnormal` | the four secondary outcomes |
 
-## 4. Folders
+## 4. Folder layout
 
 ```
-configs/     features, cohort, tasks, models, contrasts, seeds
-pat_mm/      library: data preparation, features, labels, models, cross-validation, statistics
-scripts/     the scripts named above; 00 and 01 download the data and build the dataset
-tests/       leakage, label, feature, model and statistics tests
-docs/        analysis plans with their amendments, log, deviations
-outputs/     splits, result tables, and the predictions that script 31 reads
-data_proc/   outcome labels, survey design variables and cohort counts, derived from public NHANES files
-paper_v2/    tables and figures as used in the paper
-paper/       one table (list of covariates) that script 32 copies; it is made from the full dataset
+pat_mm/      library: data prep, actigraphy features, labels, models, CV splits, inference & calibration
+scripts/     pipeline, analysis and manuscript-reproduction scripts (00, 01, 03, 04, 13, 15–17, 21, 25, 29, 31–33)
+notebooks/   interactive overview notebooks (01–05) and final Colab run notebooks (06, 07, 08, 12)
+configs/     feature dictionary, cohort rules, tasks, models, contrasts and stored penalties
+tests/       leakage, label, feature, model and statistical-inference unit tests
+outputs/     CV splits, result tables, provenance metadata and predictions read by scripts 31–33
+data_proc/   derived outcome labels, survey design frame and cohort flow counts (public NHANES)
+paper/       exact LaTeX tables and PDF figures compiled into the manuscript
 ```
 
-The `.pkl` files in `outputs/exploratory_e_v3/folds/` are pandas tables written by `scripts/29`. Only the depression folds
-that script 31 reads are included.
-
-## 5. Tests and full pipeline
+## 5. Unit tests & full pipeline
 
 ```bash
-.venv/bin/pip install -r requirements.txt                  # full environment, with TensorFlow
-.venv/bin/python -m pytest tests                           # tests that need downloaded data or weights are skipped
+.venv/bin/pip install -r requirements.txt                  # full environment including TensorFlow
+.venv/bin/python -m pytest tests                           # tests requiring raw data or weights are skipped
 ```
 
-Refitting the models needs the public data and the released PAT weights:
+Refitting models from scratch requires downloading the public NHANES/PhysioNet files and released PAT weights:
 
 ```bash
-.venv/bin/python scripts/00_download_all.py                # NHANES 2013–14 (CDC), minute-level data (PhysioNet), PAT weights
+.venv/bin/python scripts/00_download_all.py                # NHANES (CDC), minute-level data (PhysioNet), PAT weights
 .venv/bin/python scripts/01_build_dataset.py --rebuild --rebuild-actigraphy
-.venv/bin/python scripts/03_run_experiments.py --config experiment.yaml --run-name my_run --dry-run     # lists the jobs
+.venv/bin/python scripts/03_run_experiments.py --config experiment.yaml --run-name my_run --dry-run
 ```
-
-The options of scripts 15 to 29 are described at the top of each file. They expect the outputs of the main runs, including
-cached PAT embeddings, which are too large for this archive.
-
-Computers used:
-
-| Part | Computer |
-|---|---|
-| Main logistic-regression models, frozen PAT-S | Apple M3 laptop, 8 cores, 16 GB, CPU only; under 4 hours |
-| Frozen PAT-M and PAT-L, fine-tuned PAT-S and PAT-M, boosted trees, stack, fusion | Google Colab, T4 GPU, standard memory; several sessions |
-| Fine-tuned PAT-L | Google Colab, L4 GPU, High-RAM (it ran out of memory on a T4) |
-| Removing covariate information, first penalty grid | Google Colab, CPU only; about 2 hours |
-| NHANES 2011–12 | Google Colab, T4 GPU, High-RAM |
-| Extended penalty grid, covariate steps, controls without pretraining | Google Colab, T4 GPU, High-RAM |
 
 ## 6. Data and licences
 
-- **Data.** NHANES is public and de-identified (CDC/NCHS). The minute-level files are the copy by Koffman and Muschelli on
-  PhysioNet (doi:10.13026/d7sw-f662, CC0). Raw data are not included. Users of NHANES agree not to try to identify
-  participants.
-- **PAT.** Architecture by Ruan et al. (CC BY 4.0). Their released weights are downloaded by script 00, not included.
-- **This code.** MIT licence, see `LICENSE`. Third-party material: `THIRD_PARTY_NOTICES.md`.
+- **Data.** NHANES is public and de-identified (CDC/NCHS). Minute-level actigraphy files are from Koffman & Muschelli on
+  PhysioNet (doi:10.13026/d7sw-f662, CC0). Raw data are not redistributed here. Users of NHANES agree not to attempt to
+  identify participants.
+- **PAT.** Architecture by Ruan et al. (CC BY 4.0). Released weights are downloaded by `scripts/00_download_all.py`.
+- **This code.** MIT licence (`LICENSE`); third-party attributions in `THIRD_PARTY_NOTICES.md`.

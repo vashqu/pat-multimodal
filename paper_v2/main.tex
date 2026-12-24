@@ -1,5 +1,4 @@
 \documentclass[10pt]{article}
-% Version 2. Version 1 is kept unchanged in ../paper/.
 % Submission (anonymous): \usepackage{tmlr}. Camera-ready: \usepackage[accepted]{tmlr}. Preprint: \usepackage[preprint]{tmlr}.
 \usepackage{tmlr}
 
@@ -313,8 +312,7 @@ Tasks, models, splits, metric, the five primary contrasts and their correction w
 test runs that checked the code. The following was specified after the primary results had been read and is exploratory: the labelling rule, the
 contrasts of PAT with handcrafted features and those of PAT-M and PAT-L on top of L2, the extension of the penalty grid, the covariate steps, the controls without pretraining, the removal of covariate
 information, the decision curves and the 2011--12 check. Most of these had a written plan before they were run; the plans were not registered
-externally. Appendix~\ref{app:record} lists the status of each analysis and the main departures from the plans. The plans, their amendments and the full log are part of the
-released material.
+externally. Appendix~\ref{app:record} lists the status of each analysis and the main departures from the plans.
 
 % =====================================================================================================================
 \section{Results}
@@ -550,10 +548,15 @@ could divert screening resources. Equally, the signal we find should not be used
 depression status without validation. That movement alone reveals age, sex, body size and social position is also a privacy concern for wearable data.
 
 \section*{Reproducibility statement}
-The code, configuration files, split files, analysis plans with their amendments, the full log, the result tables and the stored
-predictions behind the main results are in the anonymised supplementary material. The complete repository, with all stored predictions,
-will be released publicly on GitHub upon acceptance; it is not linked here to preserve double-blind review. The result tables and
-figures are regenerated from stored predictions and result files by scripts that fit no models.
+The code, notebooks, configuration files, tests, split files, result tables and stored predictions behind the main results are in
+the anonymised supplementary material. The complete repository will be released publicly on GitHub upon acceptance; it is not
+linked here to preserve double-blind review. The result tables and figures are regenerated from stored predictions and result files
+by scripts that fit no models.
+
+\section*{Use of large language models}
+The authors used large language model tools (Claude and Gemini) for code writing and pre-submission review assistance. The authors
+made all study, analytical and editorial decisions, verified the code and reported results, and take full responsibility for the
+content of the manuscript.
 
 \bibliography{refs}
 \bibliographystyle{tmlr}
