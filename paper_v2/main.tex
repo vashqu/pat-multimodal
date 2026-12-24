@@ -1,0 +1,567 @@
+\documentclass[10pt]{article}
+% Version 2. Version 1 is kept unchanged in ../paper/.
+% Submission (anonymous): \usepackage{tmlr}. Camera-ready: \usepackage[accepted]{tmlr}. Preprint: \usepackage[preprint]{tmlr}.
+\usepackage{tmlr}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{float}
+\setlist{nosep,leftmargin=1.4em}
+\sisetup{group-separator={,},group-minimum-digits=4}
+\setlength{\belowcaptionskip}{5pt} % space between a table and the caption above it
+\exhyphenpenalty=1000 % avoid line breaks inside names such as PAT-L
+
+\newcommand{\dAUC}{\ensuremath{\Delta\mathrm{AUROC}}}
+\newcommand{\ci}[2]{\ensuremath{[#1,\,#2]}}
+
+\title{Better Representations, Little Added Value: Wearable Foundation-Model Embeddings versus a Broad Covariate Set in a Population Cohort}
+
+\author{\name Anonymous Author \email anonymous@example.org \\
+      \addr Independent researcher}
+
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Foundation models pretrained on wearable accelerometry are often reported to outperform handcrafted activity
+features. For practical use, the more relevant question is whether either representation adds information to other
+health data on the same person. We studied depression (PHQ-9 $\geq$ 10; 4,420 adults, 423 cases) and four secondary
+outcomes in the U.S.\ National Health and Nutrition Examination Survey (NHANES) 2013--14, with one week of wrist actigraphy
+per person. We compared 46 handcrafted features with frozen embeddings from the Pretrained Actigraphy Transformer (PAT),
+alone and on top of 57 demographic, socioeconomic, examination, laboratory and medical-history variables. In the
+pre-specified primary analysis, which used handcrafted features and the smallest model, PAT-S, none of five contrasts showed a gain in depression
+prediction from adding activity to the 57 variables or from combining the two in a stacked or a fusion model (57 variables alone: AUROC 0.772).
+All further results are exploratory. With activity as the only
+input, the largest model, PAT-L, outperformed handcrafted features for depression (0.655 vs 0.614; $+0.041$, 95\% CI
+\ci{0.019}{0.062}) and for two of four secondary outcomes after multiplicity correction. It also outperformed the same network with
+random weights and a linear compression of the same data in every task. Activity added to age and sex, but for depression no gain was
+demonstrated once socioeconomic position, smoking, substance use and medical history were known, nor on top of all 57 variables
+(PAT-L $+0.005$ \ci{-0.004}{0.013}). Gains of 0.02 to 0.03 remained for SSRI use and sleep abnormality; for benzodiazepine use
+the result was borderline. Most of the above-chance
+activity signal for depression, 64--74\%, was linearly shared with the 57 variables. Once this shared part was removed, no
+advantage of PAT-L over handcrafted features was demonstrated (0.000 \ci{-0.024}{0.024}). The drop in its lead ($-0.040$
+\ci{-0.060}{-0.021}) was only demonstrated after we extended the penalty grid. Small gains cannot be excluded: when
+the models were applied to NHANES 2011--12, handcrafted features added 0.014 \ci{0.006}{0.023}. Pretraining thus gives a better
+activity representation, but for depression its advantage appears to be information that the covariates already hold. Wearable
+foundation models should be judged by what they add to other available health data, not only against other activity models.
+\end{abstract}
+
+% =====================================================================================================================
+\section{Introduction}
+
+Self-supervised foundation models for wearable sensor data are typically evaluated by comparing them with other
+models of the same signal \citep{abbaspourazad2024wearable,yuan2024self,narayanswamy2024scaling}. The Pretrained
+Actigraphy Transformer (PAT) \citep{ruan2024pat} is a recent example. It was pretrained on minute-level hip and wrist
+actigraphy from 21{,}538 NHANES participants and evaluated on medication use, depression and sleep outcomes. Routine
+information alone also carries signal: \citet{vu2025depression} predicted depression from demographic,
+examination, laboratory and questionnaire data of NHANES 2013--14, without wearable data.
+
+A model can beat other activity models and still be of little use. In most settings where actigraphy could be
+collected, other information about the person already exists: at least age and sex, and often socioeconomic position,
+body size, blood pressure, laboratory values and medical history. The relevant clinical question is \emph{incremental value}: does the wearable
+representation improve prediction once that information is in the model
+\citep{pencina2008evaluating,steyerberg2019clinical}? Embeddings of wearable signals are known to encode age, sex and body size
+\citep{abbaspourazad2024wearable}, so an embedding may perform well on its own largely because it re-encodes such covariates.
+
+We study this question in a population cohort, with an evaluation protocol designed to resolve small differences:
+repeated cross-validation with nested tuning, paired bootstrap intervals for test-set variability, a separate corrected
+test for training variability, and multiplicity control for a pre-specified primary family. The paper answers four questions.
+Only part of Q2 was pre-specified; the other answers are exploratory (Section~\ref{sec:protocol}).
+
+\begin{enumerate}
+  \item[\textbf{Q1}] With activity as the only input, does a pretrained foundation model beat handcrafted features?
+        \emph{The largest model, PAT-L, does for depression and two sleep tasks. The same network with random weights and a
+        linear compression of the same data do not.}
+  \item[\textbf{Q2}] Does either activity representation add to other health data?
+        \emph{It adds to age and sex in every task. For depression, no gain was demonstrated once smoking, substance use and
+        medical history were known, nor on top of all 57 covariates. Gains of about 0.02--0.03 AUROC remain for SSRI use
+        and sleep abnormality; for benzodiazepine use the result is borderline.}
+  \item[\textbf{Q3}] How much of the activity signal for depression is shared with those covariates?
+        \emph{Most of it: 64--74\% of the above-chance signal is linearly shared.}
+  \item[\textbf{Q4}] Is the foundation model's advantage better encoding of those covariates?
+        \emph{For depression, it appears so, as far as a linear analysis can show. PAT-L encodes more covariate information. Once
+        that information is removed, no advantage is demonstrated. The drop in its lead was only demonstrated with an extended penalty grid
+        (Section~\ref{sec:q4}).}
+\end{enumerate}
+
+Our contributions are:
+\begin{itemize}
+  \item an incremental-value benchmark of handcrafted, frozen, fine-tuned and fused actigraphy representations on five tasks,
+        against covariate sets that grow in six steps from age and sex to 57 variables. Such baselines are rare in the
+        wearable literature;
+  \item a test of where a foundation model's advantage comes from. Controls without pretraining separate the
+        pretrained weights from the architecture. Linear removal of covariate information, with a difference-in-differences contrast,
+        separates ``the embedding is better'' from ``the embedding adds information''. This second part is exploratory and
+        covers one cohort and one outcome, depression.
+\end{itemize}
+
+% =====================================================================================================================
+\section{Related work}
+
+\paragraph{Wearable foundation models.}
+Self-supervised pretraining on large accelerometry and photoplethysmography corpora improves downstream
+activity-recognition and health-prediction tasks relative to supervised or handcrafted baselines
+\citep{abbaspourazad2024wearable,yuan2024self,narayanswamy2024scaling}. PAT \citep{ruan2024pat} applies a
+patch-based transformer to week-long minute-level actigraphy, in sizes S, M and L. It reports AUROCs for depression,
+SSRI and benzodiazepine use, and sleep outcomes in NHANES. Comparisons in this literature are mostly with other
+models of the same signal. The PAT study included one control without pretraining, the same architecture trained on the labels
+from random weights, which scored lower than PAT-L for depression (average AUROC 0.536 vs 0.589). It also tested whether its
+model outputs remained associated with each outcome after adjustment for age, sex, BMI and, where applicable, PHQ-9 score.
+That tests association, not the gain in prediction over those variables.
+
+\paragraph{What embeddings encode.}
+Embeddings of wearable signals can be used to predict age, sex and body size \citep{abbaspourazad2024wearable}. SensorFM, a
+large multi-sensor model, outperformed a demographics-only baseline on 24 of 30 discriminative tasks, and adding demographics
+to its embeddings improved 22 of 30, though modestly \citep{narayanswamy2026sensorfm}. The authors suggest that such traits may
+be learned implicitly during pretraining. That demographic information is present is therefore known. Whether it accounts for
+the advantage of an embedding over simpler features has, to our knowledge, not been tested directly.
+
+\paragraph{Incremental value.}
+In clinical prediction, a new marker is judged by what it adds to established predictors, through changes in
+discrimination, calibration and net benefit \citep{pencina2008evaluating,vickers2006decision,steyerberg2019clinical}.
+Reporting guidelines for machine-learning prediction models ask for the same \citep{collins2024tripodai}.
+Closest to our work, \citet{wang2025beyond} added Fitbit data to health records in the All of Us cohort and reported gains for all
+ten outcomes, including major depression (AUROC 0.741 to 0.809). Their setting differs from ours: 180 days of activity,
+heart-rate and sleep summaries rather than one week of movement, incident diagnoses rather than current symptoms, and no
+demographics-only baseline separate from the health records. Handcrafted wearable summaries also outperformed a general
+time-series foundation model there (0.797 vs 0.671 for major depression). Added value therefore depends on the signal, the outcome
+and the baseline.
+
+% =====================================================================================================================
+\section{Data and tasks}\label{sec:data}
+
+\paragraph{Cohort.}
+Of 10{,}175 NHANES 2013--14 participants \citep{nhanes2013}, 7{,}580 had a complete week (days 2--8) of minute-level wrist
+actigraphy in monitor-independent movement summary units (MIMS; \citealp{john2019mims}). NHANES collected these data; for this cycle and for 2011--12 we used the copy of its minute-level
+files on PhysioNet \citep{koffman2026physionet,koffman2025steps,pollard2026physionet}. A minute was valid if its value was
+finite and non-negative, the device classified it as wake or sleep wear, and it carried no quality flag. We required at least 600 valid
+minutes on at least four days (7{,}039 participants) and an age of 18 years or more (4{,}731 adults). Each task uses the adults
+whose outcome is known. Figure~\ref{fig:design} summarises the design.
+
+\paragraph{Tasks.}
+Primary: depression, PHQ-9 $\geq$ 10 \citep{kroenke2001phq9} ($n=4{,}420$, 423 events). Secondary, with label
+definitions following \citet{ruan2024pat}:
+\begin{itemize}
+  \item current SSRI use ($n=4{,}683$, 344 events);
+  \item current benzodiazepine use ($n=4{,}683$, 213 events);
+  \item sleep disorder, ever diagnosed by self-report ($n=4{,}720$, 463 events);
+  \item sleep abnormality: a diagnosed sleep disorder, or usual sleep of $\leq$5 or $\geq$12 hours ($n=4{,}719$,
+        1{,}031 events).
+\end{itemize}
+The medication tasks are benchmark tasks: they gauge the strength of the activity signal and are not a clinical need.
+The two sleep tasks overlap: the 463 sleep-disorder cases are 45\% of the sleep-abnormality cases.
+To prevent label leakage, variables that define or treat the label are excluded from the inputs. For depression these
+are PHQ items, prescription files and sleep or functioning items that share content with the PHQ-9. For the sleep
+tasks the sleep questionnaire is excluded, and for the medication tasks the prescription files. PHQ-9 is also left out of
+the medication tasks, because depression is an indication for these drugs.
+
+\paragraph{Covariates.}
+The broad covariate set, called L2 below, has 57 variables in 15 blocks (Appendix~\ref{app:covariates}): demographics and
+socioeconomic position; body size, blood pressure, grip strength and body composition (DXA); oral health, smell and taste, and cognition;
+core and fasting laboratory panels and blood metals; tobacco and substance use; and medical history. To find where activity stops
+adding information, we also build L2 up in six steps, starting from age and sex (Table~\ref{tab:steps}). L2 is a survey, examination and
+laboratory battery, not a typical clinical record. DXA, cognitive tests and blood metals, for example, are rarely available in primary care.
+Conversely, clinicians know a patient's prescriptions, which we exclude for depression as treatment for the outcome. Race and employment
+status are not in L2. Eight skewed laboratory values are log-transformed (Appendix~\ref{app:covariates}). Numeric variables are median-imputed and standardised, and categorical ones are imputed with the most
+frequent value and one-hot encoded, all within each training fold. Missingness is largely structural (age-gated modules and laboratory subsamples) and exceeds 50\% for the
+fasting panel, blood metals and cognitive tests.
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw=black!55, rounded corners=2pt, align=center, inner sep=4pt, text width=#1, minimum height=11mm},
+  box/.default=3.1cm, arr/.style={-{Stealth[length=1.8mm]}, black!55, thick}]
+  \node[box=3.0cm] (nh) at (0,0) {NHANES 2013--14 adults\\ 7-day wrist actigraphy\\ $\geq$4 valid days};
+  \node[box=4.3cm] (act) at (4.5,1.05) {\textbf{Activity}\\ handcrafted features (46)\\ PAT-S, PAT-M, PAT-L embeddings\\ controls without pretraining};
+  \node[box=4.3cm] (tab) at (4.5,-1.05) {\textbf{Covariates}\\ six sets, from age and sex\\ to all 57 variables (L2)};
+  \node[box=3.4cm] (mod) at (9.15,0) {\textbf{Models}\\ activity alone;\\ covariates alone;\\ both; fine-tuned PAT;\\ stack; fusion};
+  \node[box=3.4cm] (ev) at (13.15,0) {\textbf{Evaluation}\\ 5$\times$5 CV, nested tuning,\\ in-fold scaling and calibration;\\ bootstrap + corrected $t$};
+  \draw[arr] (nh.east) -- ++(0.35,0) |- (act.west);
+  \draw[arr] (nh.east) -- ++(0.35,0) |- (tab.west);
+  \draw[arr] (act.east) -- ++(0.3,0) |- (mod.west);
+  \draw[arr] (tab.east) -- ++(0.3,0) |- (mod.west);
+  \draw[arr] (mod) -- (ev);
+  \node[draw=black!30, fill=black!4, rounded corners=2pt, align=left, inner sep=4pt, text width=16.2cm] (q) at (6.6,-2.65)
+    {\textbf{Q1} PAT vs handcrafted, activity alone \quad \textbf{Q2} added value over covariates \quad
+     \textbf{Q3} remove covariate information from activity \quad \textbf{Q4} change in PAT-L's advantage};
+\end{tikzpicture}}
+\caption{Study design. Five tasks (depression primary; SSRI use, benzodiazepine use, sleep disorder and sleep abnormality
+secondary) share one cohort definition and fixed, stored cross-validation splits. Every preprocessing step, PAT input
+scaler, tuning step and calibrator is fitted inside the training fold, except the input scaler of the controls without pretraining,
+which comes from another survey cycle.}
+\label{fig:design}
+\end{figure}
+
+% =====================================================================================================================
+\section{Representations and models}\label{sec:models}
+
+\paragraph{Handcrafted activity features (46).}
+Deterministic features, computed per participant (listed in Appendix~\ref{app:models}). They use valid minutes only, except the share of non-wear and the main sleep period:
+\begin{itemize}
+  \item a 24-hour profile of mean log-MIMS, overall level and variability, and the shares of activity in the morning and evening;
+  \item the share of minutes classified as non-wear;
+  \item rest--activity rhythm metrics \citep{witting1990alterations,vansomeren1999bright}: level and timing of the most active 10
+        and least active 5 hours, relative amplitude, interdaily stability and intradaily variability;
+  \item timing, duration and regularity of sleep from six noon-to-noon windows.
+\end{itemize}
+The main sleep period bridges gaps of up to 30 minutes, including minutes that the device could not classify. This is an assumption.
+Without it, the regularity of the main sleep period is defined for only 88 of 4{,}420 participants in the depression cohort; with it, for 4{,}059.
+Conclusions were the same (Appendix~\ref{app:other}). Missing feature values (1.5\% of cells; 8.2\% of the depression cohort had at least one)
+were imputed with the training-fold median.
+
+\paragraph{PAT embeddings.}
+PAT is pretrained as a masked autoencoder, without labels. We used the released weights that exclude NHANES 2013--14
+participants, in all three sizes: PAT-S (0.27M encoder parameters, one layer, 18-minute patches), PAT-M (0.99M, two layers, 18-minute patches)
+and PAT-L (1.98M, four layers, 9-minute patches). Inputs are the 10{,}080-minute sequences. Invalid minutes are set to
+zero, so PAT receives them as minutes without movement. Each minute of the week is then standardised by a scaler fitted on the training participants of each outer and inner fold. The encoder output is mean-pooled to a
+96-dimensional embedding; other ways of pooling were not tried. The pre-specified contrasts use PAT-S, to limit model complexity and
+computing cost. Contrasts with PAT-M and PAT-L are exploratory.
+
+\paragraph{Controls without pretraining.}
+Two controls ask whether PAT-L needs its pretrained weights. The first is PAT-L with random weights (``untrained PAT-L'', five initialisations),
+frozen and pooled in the same way. The second is a principal component analysis (PCA) of the same scaled minutes with 96
+components, PAT's embedding size, once with the component variances kept and once standardised. The PCA and one input scaler, shared by
+PAT-L and both controls in this comparison, were fitted on 4{,}536 adults of NHANES 2011--12, so that no 2013--14 participant informs them.
+
+\paragraph{Outcome models.}
+The main models are ridge-penalised logistic regressions. The inverse penalty $C$ is chosen from eleven values between $10^{-5}$
+and 1 by stratified 3-fold inner cross-validation, and probabilities are recalibrated by an inner sigmoid fit
+\citep{platt1999probabilistic}. The grid in our analysis plan had only the six values from 0.003 to 1. We extended it downwards after
+the first results, because many models had chosen its smallest value. The five primary contrasts (Section~\ref{sec:protocol}) stayed exactly the same,
+because the extended grid led to the same penalties in every fold (Appendix~\ref{app:record}). Results that exist only for the first grid are marked $^{a}$. Models that combine covariates and activity use one shared penalty; a sensitivity
+analysis gives each its own (Appendix~\ref{app:penalty}). The models are:
+\begin{itemize}
+  \item activity alone: handcrafted features, frozen PAT-S, PAT-M and PAT-L embeddings, and the two controls;
+  \item each of the six covariate sets, alone and concatenated with handcrafted features, PAT-S or PAT-L; PAT-M was added to L2 only;
+  \item PAT-S, PAT-M and PAT-L fine-tuned with a linear head;
+  \item a stack: a logistic model on nested out-of-fold predictions of boosted trees on L2 and of fine-tuned PAT-S;
+  \item a fusion model: a bottleneck-token transformer over PAT-S activity patches and the L2 variables.
+\end{itemize}
+Gradient-boosted trees on L2 are a secondary baseline and the reference for the stack and the fusion model. Their settings were fixed in
+advance, with early stopping, and logistic regression was the stronger baseline in every task (Appendix~\ref{app:fusion}). Fine-tuned, stacked and fusion
+models were run with one repeat (five folds) because of their cost. None of them combined PAT-M or PAT-L with L2. Appendix~\ref{app:models} gives all
+settings.
+
+% =====================================================================================================================
+\section{Evaluation protocol}\label{sec:protocol}
+
+\paragraph{Splits and metric.}
+Stratified 5-fold cross-validation repeated 5 times. Every model uses the same stored splits, and each participant is
+predicted once per repeat. The metric is the AUROC of calibrated probabilities, computed within each test fold.
+Within a repeat, the fold values are averaged with weights equal to their number of case--control pairs, and the result is
+averaged over repeats. Predictions from different folds are never compared with each other.
+
+\paragraph{Inference.}
+For each paired contrast we report two quantities:
+\begin{enumerate}
+  \item a 10,000-replicate participant bootstrap of \dAUC{}, stratified by label and conditional on the fitted
+        out-of-fold scores \citep{efron1993bootstrap};
+  \item the Nadeau--Bengio corrected resampled $t$-test over the 25 fold-level differences
+        \citep{nadeau2003inference}, which adds training and split variability.
+\end{enumerate}
+A difference is labelled \emph{evidence of a difference} if the bootstrap 95\% CI excludes 0 and the corrected-$t$
+$p<0.05$, in the same direction. It is \emph{uncertain} if exactly one criterion holds, and \emph{no demonstrated
+difference} if neither does. With one repeat the best possible label is \emph{uncertain}. The primary family has five depression contrasts: L2 plus handcrafted
+features and L2 plus PAT-S vs L2, stack vs boosted trees on L2, fusion vs boosted trees on L2, and fusion vs stack. It is Holm-adjusted
+\citep{holm1979simple}, and the adjusted bootstrap $p$ replaces the $t$-criterion; we also report the $t$-test for this family.
+All other labels are not corrected for multiplicity. The appendix gives Holm-adjusted bootstrap $p$-values within each family, or marks the labels that they do not support; the text gives them where they
+change the reading.
+
+NHANES is a stratified, clustered sample. As a sensitivity analysis for depression, we resampled primary sampling units
+within strata with the Rao--Wu rescaling bootstrap \citep{rao1988resampling,rao1992recent}, unweighted and with the examination weights.
+
+\paragraph{Removing covariate information (Q3, Q4; depression).}
+Inside every training scope, the activity features are standardised and regressed on the preprocessed L2 variables with a
+multi-output ridge, whose penalty is chosen by generalised cross-validation. They are then replaced by their residuals, using coefficients fitted on training rows only, and the
+unchanged outcome pipeline is fitted to the residuals. We report:
+\begin{itemize}
+  \item the AUROC after residualisation, and the share of above-chance signal that was removed, defined as
+        \mbox{$(\mathrm{AUC}_{\mathrm{raw}}-\mathrm{AUC}_{\mathrm{res}}) / (\mathrm{AUC}_{\mathrm{raw}}-0.5)$};
+  \item the difference-in-differences
+        $\mathrm{DiD} = (\mathrm{AUC}_{\mathrm{res}}^{\mathrm{PAT}}-\mathrm{AUC}_{\mathrm{res}}^{\mathrm{hand}})
+        - (\mathrm{AUC}_{\mathrm{raw}}^{\mathrm{PAT}}-\mathrm{AUC}_{\mathrm{raw}}^{\mathrm{hand}})$, bootstrapped jointly
+        over all four models. It is the change in PAT's advantage when covariate information is removed. We repeat it on the $d'$ scale,
+        $d'=\sqrt{2}\,\Phi^{-1}(\mathrm{AUROC})$, because AUROC differences are not additive.
+\end{itemize}
+Companion analyses use a near-least-squares residualiser, whose residuals are uncorrelated with the covariates in the training rows; random noise instead of
+covariates$^{a}$; and single groups of covariates$^{a}$. To measure what each representation encodes, we decoded 14 covariates from it, with permuted-label controls, and trained an outcome model on only
+the 14 decoded values$^{a}$.
+
+\paragraph{Decision curves and a second survey cycle.}
+Decision-curve analysis \citep{vickers2006decision} compares the net benefit of each model with that of L2 at risk thresholds of 0.05, 0.10 and 0.20, a
+range around the 10\% prevalence of depression. It uses the same participant bootstrap, with Holm correction over 60 comparisons. As a temporal check,
+models refitted on all of 2013--14 were applied to NHANES 2011--12. PAT was pretrained on the unlabelled actigraphy of that cycle, so only
+contrasts without PAT are free of overlap.
+
+\paragraph{What was pre-specified.}
+Tasks, models, splits, metric, the five primary contrasts and their correction were fixed in a configuration file before the final runs, after small
+test runs that checked the code. The following was specified after the primary results had been read and is exploratory: the labelling rule, the
+contrasts of PAT with handcrafted features and those of PAT-M and PAT-L on top of L2, the extension of the penalty grid, the covariate steps, the controls without pretraining, the removal of covariate
+information, the decision curves and the 2011--12 check. Most of these had a written plan before they were run; the plans were not registered
+externally. Appendix~\ref{app:record} lists the status of each analysis and the main departures from the plans. The plans, their amendments and the full log are part of the
+released material.
+
+% =====================================================================================================================
+\section{Results}
+
+\subsection{Activity alone: PAT-L beats handcrafted features, and needs its pretraining (Q1)}\label{sec:q1}
+
+\begin{table}[t]
+\centering
+\caption{AUROC by input and task (25 test folds). Marks compare each model with handcrafted features (activity alone) or with L2 (all 57
+covariates): $^{*}$ evidence of a difference, $^{\dagger}$ uncertain, no mark: no demonstrated difference. Marks are not corrected for multiplicity, except
+for the two pre-specified depression contrasts, handcrafted features and PAT-S on top of L2 (Holm $p=1.00$). After Holm correction, the advantage of PAT-L alone for
+benzodiazepine use is no longer supported ($p=0.33$). Intervals are in Appendix~\ref{app:contrasts}. $^{a}$: first penalty grid.}
+\label{tab:auroc}
+\footnotesize
+\input{tables/tab_auroc}
+\end{table}
+
+With activity as the only input, PAT-L outperformed handcrafted features for depression, benzodiazepine use and both sleep
+tasks, but not for SSRI use (Table~\ref{tab:auroc}, Figure~\ref{fig:alone}). After Holm correction, evidence remains for depression ($p=0.006$)
+and for the two sleep tasks, which overlap, but not for benzodiazepine use ($p=0.33$). The smaller models did less well: PAT-S did not outperform
+handcrafted features in any task, and PAT-M only for sleep abnormality. AUROC rose or stayed level with model size in every task, but PAT-L
+also reads shorter patches, so size is not the only difference between the models.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_activity_alone.pdf}
+\caption{Activity as the only input: AUROC differences with 95\% intervals. Top: PAT minus handcrafted features. Bottom: PAT-L minus the controls
+without pretraining; ticks show the five random initialisations. Marker fill shows the label, which is not corrected for multiplicity. PAT-M: first penalty grid.}
+\label{fig:alone}
+\end{figure}
+
+\paragraph{The advantage needs the pretrained weights.}
+PAT-L outperformed the same network with random weights in every task, by 0.039 to 0.085, and the result held for each of the five
+initialisations. For depression the difference was $+0.069$ \ci{0.048}{0.090}. PAT-L also outperformed both versions of the PCA in every task, for
+depression by $+0.049$ \ci{0.026}{0.072} and $+0.093$ \ci{0.066}{0.119}. Neither control outperformed handcrafted features in any task
+(Appendix~\ref{app:controls}). The random network is an easy opponent, because its outputs are nearly collinear. The PCA with its variances kept was harder to beat in every task. PAT-L's advantage is therefore not explained by its architecture, its 96 dimensions or linear compression.
+This comparison concerns frozen encoders read by a linear model. It does not show what training PAT from scratch would give.
+
+\paragraph{Fine-tuning and sampling design.}
+Fine-tuning PAT-L, run with one repeat, did not beat its frozen embedding in any task, and was lower for both medication tasks ($-0.026$ and $-0.025$, both uncertain).
+PAT-L's advantage for depression held when primary sampling units were resampled (\ci{0.020}{0.061}). With survey weights it was
+smaller and its interval included zero ($+0.028$ \ci{-0.001}{0.057}; Appendix~\ref{app:design}). For the medication tasks, activity
+alone did about as well as age and sex alone (for benzodiazepine use 0.631--0.687 vs 0.658).
+
+\subsection{Activity adds to age and sex, but little to the broad covariate set (Q2)}\label{sec:q2}
+
+\paragraph{On top of all 57 covariates.}
+L2 alone reached an AUROC of 0.772 for depression. Handcrafted features and PAT-S changed it by $-0.000$ \ci{-0.007}{0.007} and $+0.002$
+\ci{-0.006}{0.009}. The stack reached 0.750, against 0.746 for boosted trees on L2 in the same repeat ($+0.003$ \ci{-0.002}{0.009}), and the
+fusion model 0.744 ($-0.003$ \ci{-0.019}{0.014}; $-0.006$ \ci{-0.022}{0.010} vs the stack). These are the five pre-specified primary contrasts. All have Holm $p=1.00$,
+whether bootstrap or $t$-test $p$-values are adjusted, and with either penalty grid. In exploratory contrasts, PAT-M changed the AUROC of L2 by $+0.001$ and PAT-L by $+0.005$ \ci{-0.004}{0.013}. The stack and
+the fusion model scored lower than logistic regression on L2 alone, by 0.021 and 0.027 (both uncertain; Appendix~\ref{app:fusion}).
+
+The secondary tasks differed. For SSRI use and sleep abnormality, every representation added 0.02 to 0.03 to L2 (Table~\ref{tab:auroc}). For sleep abnormality,
+PAT-L also beat handcrafted features on top of L2 ($+0.013$ \ci{0.006}{0.020}). For sleep disorder no gain was demonstrated.
+Benzodiazepine use is borderline. Handcrafted features added $+0.011$ \ci{-0.003}{0.026} when activity and covariates shared one penalty, but $+0.014$
+\ci{0.003}{0.025} with separate penalties, which meets both labelling criteria but not Holm correction ($p=0.06$). No other increment
+changed its label with separate penalties (Appendix~\ref{app:penalty}).
+
+\begin{table}[t]
+\centering
+\caption{The six covariate sets and the AUROC of logistic regression on each, without activity.}
+\label{tab:steps}
+\footnotesize
+\resizebox{\textwidth}{!}{\input{tables/tab_steps}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_ladder.pdf}
+\caption{Gain in AUROC from adding activity to each of the six covariate sets of Table~\ref{tab:steps}, with 95\% intervals. Marker fill shows the label,
+which is not corrected for multiplicity.}
+\label{fig:ladder}
+\end{figure}
+
+\paragraph{Where activity stops adding information.}
+Activity added to age and sex in every task (Figure~\ref{fig:ladder}); only PAT-S for benzodiazepine use was uncertain. For depression, PAT-L raised
+the AUROC of age and sex from 0.608 to 0.689 ($+0.081$ \ci{0.055}{0.107}). Its gain fell to $+0.025$ \ci{0.009}{0.041} once socioeconomic position was known. From the third step on, which adds smoking,
+alcohol and drug use and medical history, no gain was demonstrated for any representation. These 17 variables come from questionnaires alone, without examinations or laboratory tests. Sleep disorder
+showed a similar pattern, while for SSRI use and sleep abnormality all three representations added information at every step.
+
+PAT-L's lead over handcrafted features shrank along the same path. For depression it was 0.041 with activity alone, 0.017 \ci{0.006}{0.029} once age, sex and
+socioeconomic position were known, and 0.005 \ci{-0.001}{0.011} on top of all 57 covariates.
+After Holm correction, PAT-L's gain over age and sex holds in every task, but six other labels of evidence do not hold (Appendix~\ref{app:steps}). Among them are the gain from handcrafted features
+over age and sex for benzodiazepine use ($p=0.19$) and, for depression, PAT-L's gain of 0.025 once socioeconomic position is known ($p=0.0504$).
+
+\paragraph{Further checks for depression.}
+Resampling primary sampling units, with or without survey weights, gave intervals that included zero for every contrast on top of L2
+(Appendix~\ref{app:design}). Antidepressants can change activity, and 22\% of participants with depression took an SSRI, against 6\% of the others.
+Leaving out SSRI users, or users of any antidepressant, when scoring the models changed no label (Appendix~\ref{app:antidep}). Decision curves
+agreed (Appendix~\ref{app:dca}): activity alone had lower net benefit than L2 at all three thresholds, and adding activity to L2 changed net benefit by at most 0.002, with every interval
+including zero. After Holm correction, adding activity improved net benefit only for sleep abnormality: PAT-L at thresholds of 0.10 and 0.20, and handcrafted features at 0.10 (largest gain $+0.013$, $p=0.006$).
+
+\subsection{Most of the activity signal for depression is shared with the covariates (Q3)}\label{sec:q3}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_residual.pdf}
+\caption{Depression, activity alone. (a) AUROC before and after linear removal of the information in all 57 covariates from each activity representation.
+(b) The gap between PAT and handcrafted features before and after this removal, and its change (the difference-in-differences). Marker fill in (b) shows the label.}
+\label{fig:resid}
+\end{figure}
+
+Removing linear covariate information lowered depression AUROC for all three representations (Figure~\ref{fig:resid}a; evidence of a decrease for each). It
+removed 64\% \ci{46}{89} of the above-chance signal of handcrafted features, 72\% \ci{55}{95} for PAT-S and 74\% \ci{62}{88} for PAT-L. A weak signal remained, with AUROCs of 0.541, 0.528 and
+0.541 and intervals that exclude 0.5. The near-least-squares residualiser gave the same picture (65--75\%; Appendix~\ref{app:resid}).
+
+The companion analyses support this reading. Residualising on random noise of the same dimension changed AUROC by at most 0.002$^{a}$. No single
+group of covariates carried the overlap$^{a}$. For PAT-L, socioeconomic, tobacco and substance, and clinical and laboratory variables each removed part of the signal, while age and sex alone did not.
+Handcrafted features showed the same pattern, but the first grid may overstate their drops (Appendix~\ref{app:resid}).
+
+This result decomposes the null in Q2; it is not independent evidence for it. In a linear model, the coefficient of
+activity given the covariates equals its coefficient after the covariates have been regressed out of it
+\citep{frisch1933partial,lovell1963seasonal}. Our outcome model is logistic and penalised, so the equivalence is only
+approximate, but a weak residual signal and a small increment over L2 are two views of the same overlap. Their sizes agree.
+Under equal-variance normal scores, an independent signal with AUROC 0.541 would raise a baseline of 0.772 to about 0.774,
+close to the 0.776 observed with PAT-L. If all of PAT-L's standalone signal (0.655) were independent of the covariates, the
+expected value would be about 0.80.
+
+\subsection{For depression, PAT-L's advantage appears to be information the covariates already hold (Q4)}\label{sec:q4}
+
+\paragraph{PAT-L encodes more covariate information.}
+PAT-L predicted 13 of 14 covariates better than handcrafted features did, 12 after Holm correction (Figure~\ref{fig:encoding})$^{a}$. The largest gain was
+for age (out-of-sample $R^2$ 0.56 vs 0.38). Comorbidity count, grip strength, income-to-poverty ratio and diabetes were also decoded better.
+Permuted-label controls were at chance. PAT-S was not uniformly better than handcrafted features.
+
+\paragraph{Without this information no advantage was demonstrated.}
+After residualisation, PAT-L and handcrafted features both had an AUROC of 0.541 (Figure~\ref{fig:resid}). The gap fell from 0.041 to 0.000
+\ci{-0.024}{0.024}, a difference-in-differences of $-0.040$ \ci{-0.060}{-0.021} (corrected-$t$ $p=0.013$). The near-least-squares residualiser gave $-0.041$
+\ci{-0.060}{-0.021}, and on the $d'$ scale the whole gap of 0.152 was lost ($-0.152$ \ci{-0.222}{-0.080}). PAT-S, which had no demonstrated advantage before, showed no demonstrated change.
+
+This result depends on the extended penalty grid. On the first grid, the residualised handcrafted features chose the smallest value in all 25 folds, and the change in the gap was not
+demonstrated ($-0.010$ \ci{-0.028}{0.009}; Table~\ref{tab:resid}). Two other results point the same way. PAT-L's lead also shrinks when the
+covariates simply enter the model, from 0.041 to 0.005 (Section~\ref{sec:q2}); this holds with either grid. And an outcome model trained only on the 14 decoded covariates still favoured
+PAT-L (0.650 vs 0.628; $+0.022$ \ci{0.003}{0.042})$^{a}$, although this difference is uncertain (corrected-$t$ $p=0.21$).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_encoding.pdf}
+\caption{Out-of-sample decoding of 14 covariates from each activity representation (depression cohort,
+25 folds). Binary covariates: first penalty grid. $\dagger$: PAT-L vs handcrafted not labelled evidence after Holm correction.}
+\label{fig:encoding}
+\end{figure}
+
+We conclude that PAT-L's advantage for depression is, as far as a linear analysis can show, covariate information. The interval for the remaining gap
+is wide, so a smaller independent advantage of up to about 0.02 cannot be excluded. The analysis is exploratory and was not done for the other tasks.
+
+\subsection{Check in a second survey cycle}\label{sec:cycle}
+
+We applied models refitted on 2013--14 to NHANES 2011--12 (Appendix~\ref{app:tv1})$^{a}$. PAT was pretrained on the actigraphy of these participants, so its results may be
+optimistic; those of handcrafted features are not affected. In place of the corrected $t$-test, the labels use the agreement in sign of 100 refits on subsamples, and they only look for gains.
+
+Here activity did add to L2 for depression. The plan of this check named two primary contrasts, and both showed a gain: $+0.014$ \ci{0.006}{0.023} for handcrafted features and $+0.013$
+\ci{0.004}{0.021} for PAT-S (Holm $p=0.002$ and $0.006$). PAT-L added $+0.018$ \ci{0.007}{0.028}. We do not know why this differs from 2013--14. Logistic
+regression on L2 scored lower than in cross-validation (0.756 vs 0.772), but boosted trees on L2 did not (0.748 vs 0.750), and handcrafted features alone
+scored higher (0.641 vs 0.616 on the same penalty grid). Blood metals, whose missingness differs most between the cycles, are not the reason: without them the gain was the same.
+
+PAT-L's lead over handcrafted features for depression, with activity alone, was half as large and uncertain ($+0.021$ \ci{-0.004}{0.044}). In the secondary tasks, the gains on top of L2 for sleep
+abnormality were repeated ($+0.022$ to $+0.026$). For SSRI use, the gain from handcrafted features was repeated ($+0.015$ \ci{0.001}{0.029}) but not that from PAT-L ($+0.004$
+\ci{-0.013}{0.022}). For benzodiazepine use, all three representations added information ($+0.026$ to $+0.031$), which was not demonstrated in 2013--14.
+
+% =====================================================================================================================
+\section{Discussion}
+
+\paragraph{A better representation is not added value.}
+Pretraining worked: from unlabelled movement alone, PAT-L learned a representation that predicts depression better than handcrafted
+features, random weights or linear compression do. What it learned that matters for depression is largely what a survey, an examination and a blood
+test also tell. It can therefore be useful where such information is missing, and has little to add where it is known. Little was needed:
+age, sex and 15 further questionnaire variables made its gain for depression undetectable. We suggest that evaluations of wearable foundation models report a demographic
+baseline, a broader covariate baseline and incremental contrasts against both, alongside activity-only comparisons.
+
+\paragraph{Where activity did add.}
+Gains on top of L2 appeared for sleep abnormality and SSRI use. For sleep abnormality, activity may capture unusual sleep duration, but
+45\% of the cases are lifetime diagnoses, so this reading is tentative. For SSRI use, activity may reflect medication effects on movement or the
+condition being treated.
+
+\paragraph{Overlap is not confounding.}
+We describe linear redundancy with measured covariates in one cohort. This is not a causal decomposition: activity
+may lie on the pathway between these covariates and depression, or the reverse.
+
+\paragraph{Comparison with the original PAT report.}
+\citet{ruan2024pat} reported depression AUROCs of 0.559--0.589 for PAT-S/M/L and 0.610 for a convolutional variant,
+and higher values for SSRI (0.700) and benzodiazepine use (0.767), averaged over training-set sizes on a fixed test
+set. Our frozen PAT-L reached 0.655 for depression and 0.678 and 0.687 for the medication tasks. The protocols
+differ (cohort rules, full training data, repeated cross-validation, calibrated frozen embeddings), so the numbers are not
+directly comparable. For the medication tasks, age and sex alone reach 0.66--0.67, close to activity-only performance, which underlines the
+need for demographic baselines.
+
+\paragraph{Small gains remain possible.}
+Activity did add to L2 for depression when the models were applied to 2011--12 (Section~\ref{sec:cycle}). It may add robustness when the data shift, but this explanation was formed after the
+result was seen, and boosted trees on L2 did not lose performance there. A gain of 0.01 to 0.02 therefore remains possible, and small increments measured in one survey cycle should be read with caution.
+
+\paragraph{Next steps.}
+The most important next step is a cohort that PAT has not seen, with wrist accelerometry, a depression measure and comparable
+covariates, such as the UK Biobank accelerometry study \citep{doherty2017ukb}. The analysis should also be repeated with other encoders of
+week-long, minute-level data as they become public, and for onset or within-person change, where activity may be more useful than for cross-sectional
+classification.
+
+% =====================================================================================================================
+\section{Limitations}\label{sec:limitations}
+
+\begin{itemize}
+  \item \textbf{Exploratory analyses.} Everything beyond the pre-specified contrasts was specified after the primary results were read. The penalty grid was
+        extended after a first residualisation result, and the answer to Q4 is only demonstrated with the extended grid. It needs confirmation in new data.
+  \item \textbf{Linear methods.} Residualisation removes linear covariate information only, and covariates are measured with error and partly
+        imputed. The residual AUROCs may therefore overstate the independent signal. Non-linear use of the embeddings on top of L2 was tested only in the fusion model, with PAT-S.
+  \item \textbf{One cohort, cross-sectional.} No validation free of overlap is possible for PAT in 2011--12, because its weights saw that actigraphy.
+  \item \textbf{Survey design.} The main analyses are unweighted and resample participants, not sampling units. The survey-weighted advantage
+        of PAT-L over handcrafted features for depression was smaller and its interval included zero, so it may not hold for the U.S.\ population. There is no household clustering information.
+  \item \textbf{One encoder family, with a device shift.} Of the 21{,}538 participants behind the PAT weights we used, 14{,}631 (68\%) wore a hip device in
+        2003--06 and only 6{,}907 a wrist device in 2011--12. Our inputs are wrist MIMS values. This shift in body site and
+        activity units may lower PAT's performance here. PAT-M was tested only alone and on top of L2.
+  \item \textbf{Unclassified minutes.} The share of minutes that the device could not classify predicts sleep disorder by itself (AUROC 0.62). It is not among the
+        handcrafted features. PAT receives these minutes as minutes without movement and may pick up part of this information, which could explain part of PAT-L's advantage for the sleep tasks (Appendix~\ref{app:wear}).
+  \item \textbf{Label definitions.} The sleep-disorder label is a lifetime, self-reported diagnosis, and sleep abnormality contains all of those cases. The medication and depression labels
+        are cross-sectional. We excluded antidepressant users when scoring but did not retrain without them.
+  \item \textbf{Covariate set.} L2 is broader than most clinical records, and several of its blocks are missing for more than
+        half of the participants. The six steps cover smaller sets, but the increment over the data that a particular clinic holds may differ.
+  \item \textbf{Power.} Fine-tuned, stacked and fusion models have one repeat, so their training-aware intervals are wide (up to about $\pm0.08$).
+\end{itemize}
+
+% =====================================================================================================================
+\section{Conclusion}
+
+In a population cohort, pretraining gave PAT-L a better activity representation than handcrafted features, random weights or linear compression. In the pre-specified
+analysis, activity did not demonstrably improve depression prediction on top of a broad covariate set. Exploratory analyses are consistent with this: most of the activity signal for
+depression is shared with the covariates, 17 questionnaire variables were enough to make its gain undetectable, and no advantage of PAT-L was demonstrated once linear covariate information was
+removed. The drop in its lead was only demonstrated with the extended penalty grid. A gain of about 0.01 to 0.02 appeared in a second survey cycle, so small added value cannot be excluded. Claims of added value for wearable foundation models should be tested against other available health data, not only against other activity models.
+
+\section*{Broader impact statement}
+The work evaluates existing models on public, de-identified survey data. Overstating the value of wearable models
+could divert screening resources. Equally, the signal we find should not be used to infer individual
+depression status without validation. That movement alone reveals age, sex, body size and social position is also a privacy concern for wearable data.
+
+\section*{Reproducibility statement}
+The code, configuration files, split files, analysis plans with their amendments, the full log, the result tables and the stored
+predictions behind the main results are in the anonymised supplementary material. The complete repository, with all stored predictions,
+will be released publicly on GitHub upon acceptance; it is not linked here to preserve double-blind review. The result tables and
+figures are regenerated from stored predictions and result files by scripts that fit no models.
+
+\bibliography{refs}
+\bibliographystyle{tmlr}
+
+% =====================================================================================================================
+\clearpage
+\appendix
+\raggedbottom
+\input{appendix}
+
+\end{document}

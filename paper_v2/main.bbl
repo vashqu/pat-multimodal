@@ -1,0 +1,234 @@
+\begin{thebibliography}{29}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abbaspourazad et~al.(2024)Abbaspourazad, Elachqar, Miller, Emrani,
+  Nallasamy, and Shapiro]{abbaspourazad2024wearable}
+Salar Abbaspourazad, Oussama Elachqar, Andrew~C. Miller, Saba Emrani,
+  Udhyakumar Nallasamy, and Ian Shapiro.
+\newblock Large-scale training of foundation models for wearable biosignals.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\bibitem[{Centers for Disease Control and Prevention, National Center for
+  Health Statistics}(2011--2014)]{nhanes2013}
+{Centers for Disease Control and Prevention, National Center for Health
+  Statistics}.
+\newblock National health and nutrition examination survey, 2011--2012 and
+  2013--2014.
+\newblock \url{https://wwwn.cdc.gov/nchs/nhanes/}, 2011--2014.
+\newblock Data, documentation and codebooks; accessed 2026.
+
+\bibitem[Collins et~al.(2024)Collins, Moons, Dhiman, Riley, Beam, Van~Calster,
+  Ghassemi, Liu, Reitsma, van Smeden, et~al.]{collins2024tripodai}
+Gary~S. Collins, Karel G.~M. Moons, Paula Dhiman, Richard~D. Riley, Andrew~L.
+  Beam, Ben Van~Calster, Marzyeh Ghassemi, Xiaoxuan Liu, Johannes~B. Reitsma,
+  Maarten van Smeden, et~al.
+\newblock {TRIPOD+AI} statement: updated guidance for reporting clinical
+  prediction models that use regression or machine learning methods.
+\newblock \emph{BMJ}, 385:\penalty0 e078378, 2024.
+
+\bibitem[Doherty et~al.(2017)Doherty, Jackson, Hammerla, Pl{\"o}tz, Olivier,
+  Granat, White, van Hees, Trenell, Owen, Preece, Gillions, Sheard, Peakman,
+  Brage, and Wareham]{doherty2017ukb}
+Aiden Doherty, Dan Jackson, Nils Hammerla, Thomas Pl{\"o}tz, Patrick Olivier,
+  Malcolm~H. Granat, Tom White, Vincent~T. van Hees, Michael~I. Trenell,
+  Christopher~G. Owen, Stephen~J. Preece, Rob Gillions, Simon Sheard, Tim
+  Peakman, Soren Brage, and Nicholas~J. Wareham.
+\newblock Large scale population assessment of physical activity using wrist
+  worn accelerometers: The {UK} {Biobank} study.
+\newblock \emph{PLoS ONE}, 12\penalty0 (2):\penalty0 e0169649, 2017.
+
+\bibitem[Efron \& Tibshirani(1993)Efron and Tibshirani]{efron1993bootstrap}
+Bradley Efron and Robert~J. Tibshirani.
+\newblock \emph{An Introduction to the Bootstrap}.
+\newblock Chapman \& Hall, 1993.
+
+\bibitem[Frisch \& Waugh(1933)Frisch and Waugh]{frisch1933partial}
+Ragnar Frisch and Frederick~V. Waugh.
+\newblock Partial time regressions as compared with individual trends.
+\newblock \emph{Econometrica}, 1\penalty0 (4):\penalty0 387--401, 1933.
+
+\bibitem[Holm(1979)]{holm1979simple}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0
+  65--70, 1979.
+
+\bibitem[John et~al.(2019)John, Tang, Albinali, and Intille]{john2019mims}
+Dinesh John, Qu~Tang, Fahd Albinali, and Stephen Intille.
+\newblock An open-source monitor-independent movement summary for accelerometer
+  data processing.
+\newblock \emph{Journal for the Measurement of Physical Behaviour}, 2\penalty0
+  (4):\penalty0 268--281, 2019.
+
+\bibitem[Koffman \& Muschelli(2026)Koffman and Muschelli]{koffman2026physionet}
+Lily Koffman and John Muschelli.
+\newblock Minute level step counts and physical activity data from the
+  {National Health and Nutrition Examination Survey (NHANES)} 2011--2014.
+\newblock PhysioNet, version 1.0.2, 2026.
+\newblock doi:10.13026/d7sw-f662.
+
+\bibitem[Koffman et~al.(2025)Koffman, Crainiceanu, and
+  Muschelli]{koffman2025steps}
+Lily Koffman, Ciprian Crainiceanu, and John Muschelli.
+\newblock Comparing step counting algorithms for high-resolution wrist
+  accelerometry data in {NHANES} 2011--2014.
+\newblock \emph{Medicine \& Science in Sports \& Exercise}, 57\penalty0
+  (4):\penalty0 746--755, 2025.
+\newblock \doi{10.1249/MSS.0000000000003616}.
+
+\bibitem[Kroenke et~al.(2001)Kroenke, Spitzer, and Williams]{kroenke2001phq9}
+Kurt Kroenke, Robert~L. Spitzer, and Janet B.~W. Williams.
+\newblock The {PHQ-9}: Validity of a brief depression severity measure.
+\newblock \emph{Journal of General Internal Medicine}, 16\penalty0
+  (9):\penalty0 606--613, 2001.
+
+\bibitem[Lovell(1963)]{lovell1963seasonal}
+Michael~C. Lovell.
+\newblock Seasonal adjustment of economic time series and multiple regression
+  analysis.
+\newblock \emph{Journal of the American Statistical Association}, 58\penalty0
+  (304):\penalty0 993--1010, 1963.
+
+\bibitem[Nadeau \& Bengio(2003)Nadeau and Bengio]{nadeau2003inference}
+Claude Nadeau and Yoshua Bengio.
+\newblock Inference for the generalization error.
+\newblock \emph{Machine Learning}, 52\penalty0 (3):\penalty0 239--281, 2003.
+
+\bibitem[Narayanswamy et~al.(2025)Narayanswamy, Liu, Ayush, Yang, Xu, Liao,
+  Garrison, Tailor, Sunshine, Liu, Althoff, Narayanan, Kohli, Zhan, Malhotra,
+  Patel, Abdel-Ghaffar, and McDuff]{narayanswamy2024scaling}
+Girish Narayanswamy, Xin Liu, Kumar Ayush, Yuzhe Yang, Xuhai Xu, Shun Liao,
+  Jake Garrison, Shyam~A. Tailor, Jacob Sunshine, Yun Liu, Tim Althoff,
+  Shrikanth Narayanan, Pushmeet Kohli, Jiening Zhan, Mark Malhotra, Shwetak
+  Patel, Samy Abdel-Ghaffar, and Daniel McDuff.
+\newblock Scaling wearable foundation models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+
+\bibitem[Narayanswamy et~al.(2026)Narayanswamy, Xu, Heydari, Abdel-Ghaffar,
+  Guerard, Vaillancourt, Zhang, Garrison, et~al.]{narayanswamy2026sensorfm}
+Girish Narayanswamy, Maxwell~A. Xu, A.~Ali Heydari, Samy Abdel-Ghaffar, Marius
+  Guerard, Kara Vaillancourt, Zhihan Zhang, Jake Garrison, et~al.
+\newblock Towards a general intelligence and interface for wearable health
+  data, 2026.
+\newblock arXiv:2605.22759.
+
+\bibitem[Pedregosa et~al.(2011)Pedregosa, Varoquaux, Gramfort, Michel, Thirion,
+  Grisel, Blondel, Prettenhofer, Weiss, Dubourg, Vanderplas, Passos,
+  Cournapeau, Brucher, Perrot, and Duchesnay]{pedregosa2011sklearn}
+Fabian Pedregosa, Ga{\"e}l Varoquaux, Alexandre Gramfort, Vincent Michel,
+  Bertrand Thirion, Olivier Grisel, Mathieu Blondel, Peter Prettenhofer, Ron
+  Weiss, Vincent Dubourg, Jake Vanderplas, Alexandre Passos, David Cournapeau,
+  Matthieu Brucher, Matthieu Perrot, and {\'E}douard Duchesnay.
+\newblock Scikit-learn: Machine learning in {P}ython.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2825--2830,
+  2011.
+
+\bibitem[Pencina et~al.(2008)Pencina, D'Agostino~Sr, D'Agostino~Jr, and
+  Vasan]{pencina2008evaluating}
+Michael~J. Pencina, Ralph~B. D'Agostino~Sr, Ralph~B. D'Agostino~Jr, and
+  Ramachandran~S. Vasan.
+\newblock Evaluating the added predictive ability of a new marker: From area
+  under the {ROC} curve to reclassification and beyond.
+\newblock \emph{Statistics in Medicine}, 27\penalty0 (2):\penalty0 157--172,
+  2008.
+
+\bibitem[Platt(1999)]{platt1999probabilistic}
+John~C. Platt.
+\newblock Probabilistic outputs for support vector machines and comparisons to
+  regularized likelihood methods.
+\newblock In \emph{Advances in Large Margin Classifiers}, pp.\  61--74. MIT
+  Press, 1999.
+
+\bibitem[Pollard et~al.(2026)Pollard, Moody, Lehman, Gow, Fernandes, Xie,
+  Johnson, Mark, and Heldt]{pollard2026physionet}
+Tom Pollard, Benjamin~E. Moody, Li-wei~H. Lehman, Brian~J. Gow, Chrystinne
+  Fernandes, Chen Xie, Alistair Johnson, Roger~G. Mark, and Thomas Heldt.
+\newblock {PhysioNet} as a global platform for biomedical research.
+\newblock \emph{Nature Health}, 1\penalty0 (8):\penalty0 792--795, 2026.
+\newblock \doi{10.1038/s44360-026-00096-z}.
+
+\bibitem[Rao \& Wu(1988)Rao and Wu]{rao1988resampling}
+J.~N.~K. Rao and C.~F.~J. Wu.
+\newblock Resampling inference with complex survey data.
+\newblock \emph{Journal of the American Statistical Association}, 83\penalty0
+  (401):\penalty0 231--241, 1988.
+
+\bibitem[Rao et~al.(1992)Rao, Wu, and Yue]{rao1992recent}
+J.~N.~K. Rao, C.~F.~J. Wu, and K.~Yue.
+\newblock Some recent work on resampling methods for complex surveys.
+\newblock \emph{Survey Methodology}, 18\penalty0 (2):\penalty0 209--217, 1992.
+
+\bibitem[Ruan et~al.(2026)Ruan, Zhang, Oh, Jin, and Jacobson]{ruan2024pat}
+Franklin~Y. Ruan, Aiwei Zhang, Jenny~Y. Oh, SouYoung Jin, and Nicholas~C.
+  Jacobson.
+\newblock A foundation model for wearable movement data in mental health
+  research.
+\newblock \emph{IEEE Journal of Biomedical and Health Informatics}, 2026.
+\newblock \doi{10.1109/JBHI.2026.3694809}.
+
+\bibitem[Steyerberg(2019)]{steyerberg2019clinical}
+Ewout~W. Steyerberg.
+\newblock \emph{Clinical Prediction Models: A Practical Approach to
+  Development, Validation, and Updating}.
+\newblock Springer, 2 edition, 2019.
+
+\bibitem[Van~Someren et~al.(1999)Van~Someren, Swaab, Colenda, Cohen, McCall,
+  and Rosenquist]{vansomeren1999bright}
+E.~J.~W. Van~Someren, D.~F. Swaab, C.~C. Colenda, W.~Cohen, W.~V. McCall, and
+  P.~B. Rosenquist.
+\newblock Bright light therapy: improved sensitivity to its effects on
+  rest-activity rhythms in {A}lzheimer patients by application of nonparametric
+  methods.
+\newblock \emph{Chronobiology International}, 16\penalty0 (4):\penalty0
+  505--518, 1999.
+
+\bibitem[Vickers \& Elkin(2006)Vickers and Elkin]{vickers2006decision}
+Andrew~J. Vickers and Elena~B. Elkin.
+\newblock Decision curve analysis: A novel method for evaluating prediction
+  models.
+\newblock \emph{Medical Decision Making}, 26\penalty0 (6):\penalty0 565--574,
+  2006.
+
+\bibitem[Vu et~al.(2025)Vu, Dawadi, Yamamoto, Tay, Watanabe, Kuriya, Oya, Tran,
+  and Araki]{vu2025depression}
+Thien Vu, Research Dawadi, Masaki Yamamoto, Jie~Ting Tay, Naoki Watanabe, Yuki
+  Kuriya, Ai~Oya, Phap Ngoc~Hoang Tran, and Michihiro Araki.
+\newblock Prediction of depressive disorder using machine learning approaches:
+  findings from the {NHANES}.
+\newblock \emph{BMC Medical Informatics and Decision Making}, 25\penalty0
+  (1):\penalty0 83, 2025.
+\newblock \doi{10.1186/s12911-025-02903-1}.
+
+\bibitem[Wang et~al.(2025)Wang, Yang, Pang, Natarajan, Liu, McDuff, Slotwiner,
+  Wang, McDermott, and Xu]{wang2025beyond}
+Will~Ke Wang, Rui Yang, Chao Pang, Karthik Natarajan, Nan Liu, Daniel McDuff,
+  David~J. Slotwiner, Fei Wang, Matthew B.~A. McDermott, and Xuhai Xu.
+\newblock Beyond the clinic: A large-scale evaluation of augmenting {EHR} with
+  wearable data for diverse health prediction.
+\newblock In \emph{Machine Learning for Health (ML4H)}, volume 297 of
+  \emph{Proceedings of Machine Learning Research}, 2025.
+\newblock arXiv:2509.22920.
+
+\bibitem[Witting et~al.(1990)Witting, Kwa, Eikelenboom, Mirmiran, and
+  Swaab]{witting1990alterations}
+W.~Witting, I.~H. Kwa, P.~Eikelenboom, M.~Mirmiran, and D.~F. Swaab.
+\newblock Alterations in the circadian rest-activity rhythm in aging and
+  {A}lzheimer's disease.
+\newblock \emph{Biological Psychiatry}, 27\penalty0 (6):\penalty0 563--572,
+  1990.
+
+\bibitem[Yuan et~al.(2024)Yuan, Chan, Creagh, Tong, Acquah, Clifton, and
+  Doherty]{yuan2024self}
+Hang Yuan, Shing Chan, Andrew~P. Creagh, Catherine Tong, Aidan Acquah, David~A.
+  Clifton, and Aiden Doherty.
+\newblock Self-supervised learning for human activity recognition using 700,000
+  person-days of wearable data.
+\newblock \emph{npj Digital Medicine}, 7:\penalty0 91, 2024.
+
+\end{thebibliography}

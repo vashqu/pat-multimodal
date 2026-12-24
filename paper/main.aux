@@ -1,0 +1,136 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{abbaspourazad2024wearable,yuan2024self,narayanswamy2024scaling}
+\citation{ruan2024pat}
+\citation{vu2025depression}
+\citation{pencina2008evaluating,steyerberg2019clinical}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\citation{abbaspourazad2024wearable,yuan2024self,narayanswamy2024scaling}
+\citation{ruan2024pat}
+\citation{abbaspourazad2024wearable}
+\citation{narayanswamy2026sensorfm}
+\citation{pencina2008evaluating,vickers2006decision,steyerberg2019clinical}
+\citation{collins2024tripodai}
+\citation{wang2025beyond}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related work}{2}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Wearable foundation models.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What embeddings encode.}{2}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Incremental value.}{2}{section*.3}\protected@file@percent }
+\citation{nhanes2013}
+\citation{john2019mims}
+\citation{kroenke2001phq9}
+\citation{ruan2024pat}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Data and tasks}{3}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Cohort.}{3}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Tasks.}{3}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Covariates (L2).}{3}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Representations and models}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Handcrafted activity features (46).}{3}{section*.7}\protected@file@percent }
+\citation{platt1999probabilistic}
+\citation{efron1993bootstrap}
+\citation{nadeau2003inference}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Study design. Five tasks (depression primary; SSRI use, benzodiazepine use, sleep disorder and sleep abnormality secondary) share one cohort definition and fixed, stored cross-validation splits. Every preprocessing step, PAT input scaler, tuning step and calibrator is fitted inside the training fold.}}{4}{figure.1}\protected@file@percent }
+\newlabel{fig:design}{{1}{4}{Study design. Five tasks (depression primary; SSRI use, benzodiazepine use, sleep disorder and sleep abnormality secondary) share one cohort definition and fixed, stored cross-validation splits. Every preprocessing step, PAT input scaler, tuning step and calibrator is fitted inside the training fold}{figure.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{PAT embeddings.}{4}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Outcome models.}{4}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Evaluation protocol}{4}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Splits and metric.}{4}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Inference.}{4}{section*.11}\protected@file@percent }
+\citation{holm1979simple}
+\citation{rao1988resampling}
+\@writefile{toc}{\contentsline {paragraph}{Analysis record.}{5}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Residualisation (Q3, Q4; depression).}{5}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Results}{5}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Activity alone: PAT-L beats handcrafted features (Q1)}{5}{subsection.6.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces AUROC by input and task, and paired differences (logistic regression, 25 folds). $^{*}$: both labelling criteria met, without correction for multiplicity; $^{\dagger }$: exactly one met. $^{e}$: exploratory contrast. The advantage of PAT-L over handcrafted features for benzodiazepine use does not survive Holm correction ($p=0.33$; Appendix~\ref {app:tables}). The depression contrasts of handcrafted features and PAT-S on top of L2 belong to the primary family (Holm $p=1.00$).}}{6}{table.1}\protected@file@percent }
+\newlabel{tab:main}{{1}{6}{AUROC by input and task, and paired differences (logistic regression, 25 folds). $^{*}$: both labelling criteria met, without correction for multiplicity; $^{\dagger }$: exactly one met. $^{e}$: exploratory contrast. The advantage of PAT-L over handcrafted features for benzodiazepine use does not survive Holm correction ($p=0.33$; Appendix~\ref {app:tables}). The depression contrasts of handcrafted features and PAT-S on top of L2 belong to the primary family (Holm $p=1.00$)}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces AUROC by representation and task (point estimates; inference on differences in Figure~\ref {fig:contrasts}). Handcrafted and PAT-S arms come from one run, PAT-L arms from a second run with identical splits; the L2 model agrees between runs to $2\times 10^{-13}$.}}{6}{figure.2}\protected@file@percent }
+\newlabel{fig:ladder}{{2}{6}{AUROC by representation and task (point estimates; inference on differences in Figure~\ref {fig:contrasts}). Handcrafted and PAT-S arms come from one run, PAT-L arms from a second run with identical splits; the L2 model agrees between runs to $2\times 10^{-13}$}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Activity adds to age and sex, but little to the broad covariate set (Q2)}{6}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{On top of age and sex.}{6}{section*.14}\protected@file@percent }
+\citation{vickers2006decision}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Activity on top of age and sex (logistic regression, 25 folds). $p_t$: corrected resampled $t$-test. All contrasts meet both labelling criteria except PAT-S for benzodiazepine use.}}{7}{table.2}\protected@file@percent }
+\newlabel{tab:demo}{{2}{7}{Activity on top of age and sex (logistic regression, 25 folds). $p_t$: corrected resampled $t$-test. All contrasts meet both labelling criteria except PAT-S for benzodiazepine use}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Depression, activity only: AUROC before and after removing linear L2 information from the activity features, with 95\% intervals. Share removed: fraction of the above-chance AUROC.}}{7}{table.3}\protected@file@percent }
+\newlabel{tab:resid}{{3}{7}{Depression, activity only: AUROC before and after removing linear L2 information from the activity features, with 95\% intervals. Share removed: fraction of the above-chance AUROC}{table.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{On top of the broad covariate set.}{7}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Most of the activity signal for depression is shared with the covariates (Q3)}{7}{subsection.6.3}\protected@file@percent }
+\citation{frisch1933partial,lovell1963seasonal}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Paired contrasts by task. Rows 2--3 are registered contrasts (depression: Holm-adjusted primary family); rows 1, 4 and 5 are exploratory PAT-L comparisons, specified after the primary results were known. Marker fill encodes the two-criterion label, which is not corrected for multiplicity outside the primary family. The advantage of PAT-L over handcrafted features for benzodiazepine use (filled) does not survive Holm correction ($p=0.33$).}}{8}{figure.3}\protected@file@percent }
+\newlabel{fig:contrasts}{{3}{8}{Paired contrasts by task. Rows 2--3 are registered contrasts (depression: Holm-adjusted primary family); rows 1, 4 and 5 are exploratory PAT-L comparisons, specified after the primary results were known. Marker fill encodes the two-criterion label, which is not corrected for multiplicity outside the primary family. The advantage of PAT-L over handcrafted features for benzodiazepine use (filled) does not survive Holm correction ($p=0.33$)}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}PAT-L encodes more covariate information; whether that is its advantage is unresolved (Q4)}{8}{subsection.6.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Depression, activity only. (a) AUROC before (circles) and after (squares) linear residualisation of the activity representation on all L2 covariates, inside every fit scope. (b) Difference-in-differences of the gap to handcrafted features, with the tuned ridge residualiser; PAT-L's advantage does not demonstrably shrink. The PAT-S estimate falls to $+0.011$ \ensuremath  {[-0.006,\,0.027]} with a near-least-squares residualiser (Appendix~\ref {app:did}).}}{9}{figure.4}\protected@file@percent }
+\newlabel{fig:redundancy}{{4}{9}{Depression, activity only. (a) AUROC before (circles) and after (squares) linear residualisation of the activity representation on all L2 covariates, inside every fit scope. (b) Difference-in-differences of the gap to handcrafted features, with the tuned ridge residualiser; PAT-L's advantage does not demonstrably shrink. The PAT-S estimate falls to $+0.011$ \ci {-0.006}{0.027} with a near-least-squares residualiser (Appendix~\ref {app:did})}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Out-of-sample decoding of 14 covariates from each activity representation (depression cohort, 25 folds). $\dagger $: PAT-L vs handcrafted not labelled evidence after Holm correction.}}{9}{figure.5}\protected@file@percent }
+\newlabel{fig:encoding}{{5}{9}{Out-of-sample decoding of 14 covariates from each activity representation (depression cohort, 25 folds). $\dagger $: PAT-L vs handcrafted not labelled evidence after Holm correction}{figure.5}{}}
+\citation{ruan2024pat}
+\citation{doherty2017ukb}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion}{10}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Better representation is not added value.}{10}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Overlap is not confounding.}{10}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Comparison with the original PAT report.}{10}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Transportability.}{10}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Next steps.}{10}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Limitations}{11}{section.8}\protected@file@percent }
+\newlabel{sec:limitations}{{8}{11}{Limitations}{section.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Conclusion}{11}{section.9}\protected@file@percent }
+\bibdata{refs}
+\bibcite{abbaspourazad2024wearable}{{1}{2024}{{Abbaspourazad et~al.}}{{Abbaspourazad, Elachqar, Miller, Emrani, Nallasamy, and Shapiro}}}
+\bibcite{nhanes2013}{{2}{2013--2014}{{Centers for Disease Control and Prevention, National Center for Health Statistics}}{{}}}
+\bibcite{collins2024tripodai}{{3}{2024}{{Collins et~al.}}{{}}}
+\bibcite{doherty2017ukb}{{4}{2017}{{Doherty et~al.}}{{}}}
+\bibcite{efron1993bootstrap}{{5}{1993}{{Efron \& Tibshirani}}{{Efron and Tibshirani}}}
+\bibcite{frisch1933partial}{{6}{1933}{{Frisch \& Waugh}}{{Frisch and Waugh}}}
+\bibcite{holm1979simple}{{7}{1979}{{Holm}}{{}}}
+\bibcite{john2019mims}{{8}{2019}{{John et~al.}}{{John, Tang, Albinali, and Intille}}}
+\bibcite{kroenke2001phq9}{{9}{2001}{{Kroenke et~al.}}{{Kroenke, Spitzer, and Williams}}}
+\bibcite{lovell1963seasonal}{{10}{1963}{{Lovell}}{{}}}
+\bibcite{nadeau2003inference}{{11}{2003}{{Nadeau \& Bengio}}{{Nadeau and Bengio}}}
+\bibcite{narayanswamy2024scaling}{{12}{2025}{{Narayanswamy et~al.}}{{Narayanswamy, Liu, Ayush, Yang, Xu, Liao, Garrison, Tailor, Sunshine, Liu, Althoff, Narayanan, Kohli, Zhan, Malhotra, Patel, Abdel-Ghaffar, and McDuff}}}
+\bibcite{narayanswamy2026sensorfm}{{13}{2026}{{Narayanswamy et~al.}}{{Narayanswamy, Xu, Heydari, Abdel-Ghaffar, Guerard, Vaillancourt, Zhang, Garrison, et~al.}}}
+\bibcite{pencina2008evaluating}{{14}{2008}{{Pencina et~al.}}{{Pencina, D'Agostino~Sr, D'Agostino~Jr, and Vasan}}}
+\bibcite{platt1999probabilistic}{{15}{1999}{{Platt}}{{}}}
+\bibcite{rao1988resampling}{{16}{1988}{{Rao \& Wu}}{{Rao and Wu}}}
+\bibcite{ruan2024pat}{{17}{2026}{{Ruan et~al.}}{{Ruan, Zhang, Oh, Jin, and Jacobson}}}
+\bibcite{steyerberg2019clinical}{{18}{2019}{{Steyerberg}}{{}}}
+\bibcite{vickers2006decision}{{19}{2006}{{Vickers \& Elkin}}{{Vickers and Elkin}}}
+\bibcite{vu2025depression}{{20}{2025}{{Vu et~al.}}{{Vu, Dawadi, Yamamoto, Tay, Watanabe, Kuriya, Oya, Tran, and Araki}}}
+\bibcite{wang2025beyond}{{21}{2025}{{Wang et~al.}}{{Wang, Yang, Pang, Natarajan, Liu, McDuff, Slotwiner, Wang, McDermott, and Xu}}}
+\bibcite{yuan2024self}{{22}{2024}{{Yuan et~al.}}{{Yuan, Chan, Creagh, Tong, Acquah, Clifton, and Doherty}}}
+\bibstyle{tmlr}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Covariate set}{13}{appendix.A}\protected@file@percent }
+\newlabel{app:covariates}{{A}{13}{Covariate set}{appendix.A}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Covariate-group residualisation}{13}{appendix.B}\protected@file@percent }
+\newlabel{app:groups}{{B}{13}{Covariate-group residualisation}{appendix.B}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C}Choice of residualiser}{13}{appendix.C}\protected@file@percent }
+\newlabel{app:did}{{C}{13}{Choice of residualiser}{appendix.C}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {D}Fusion models versus logistic regression}{13}{appendix.D}\protected@file@percent }
+\newlabel{app:fusion}{{D}{13}{Fusion models versus logistic regression}{appendix.D}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {E}Survey-design sensitivity}{13}{appendix.E}\protected@file@percent }
+\newlabel{app:design}{{E}{13}{Survey-design sensitivity}{appendix.E}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {F}Depression contrasts without antidepressant users}{13}{appendix.F}\protected@file@percent }
+\newlabel{app:antidep}{{F}{13}{Depression contrasts without antidepressant users}{appendix.F}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {G}Full contrast tables}{13}{appendix.G}\protected@file@percent }
+\newlabel{app:tables}{{G}{13}{Full contrast tables}{appendix.G}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces The 57 L2 variables. Missing: range across the variables of a block, depression cohort ($n=4{,}420$).}}{14}{table.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Change in depression AUROC after residualising each activity representation on subsets of L2 covariate groups. The groups are correlated, so the drops are not additive and are not a decomposition. Noise control: standard-normal columns of the same dimension as the encoded L2 design.}}{14}{figure.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {H}Temporal validation on NHANES 2011--12}{14}{appendix.H}\protected@file@percent }
+\newlabel{app:tv1}{{H}{14}{Temporal validation on NHANES 2011--12}{appendix.H}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Depression AUROC after residualisation on L2, and difference-in-differences against handcrafted features, for the two residualisers. The near-least-squares version (ridge penalty $10^{-6}$) leaves residuals that are uncorrelated with the encoded covariates in the training rows. Its difference-in-differences were computed from the stored predictions after the main results were known.}}{15}{table.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Temporal validation contrasts (NHANES 2011--12). $*$: involves a PAT arm (pretraining contamination).}}{15}{figure.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {I}Reproduction-gate audit}{15}{appendix.I}\protected@file@percent }
+\newlabel{app:gate}{{I}{15}{Reproduction-gate audit}{appendix.I}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Stack and multimodal fusion (A) against logistic regression (B), on the same five folds. $p_t$: corrected resampled $t$-test. $p_\mathrm  {Holm}$: bootstrap $p$, Holm-adjusted over 45 contrasts (the 40 shown and five of boosted trees vs logistic regression on L2).}}{16}{table.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Depression contrasts under three resampling schemes. Rows 1--5 are the primary family; rows 6--7 are exploratory. PSU: primary sampling units resampled within strata (Rao--Wu). Weighted: examination weights.}}{16}{table.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces \ensuremath  {\Delta \mathrm  {AUROC}}{} [95\% CI] for depression when users are left out at scoring. Participants whose drug use could not be ascertained are also left out. $p_t$: corrected resampled $t$-test.}}{17}{table.8}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Performance of the main arms: depression and medication tasks. AUROC as defined in the evaluation protocol. AUPRC: mean over test folds, weighted by fold size. Slope: calibration slope (ideal value 1). Fine-tuned, stack and fusion arms have one repeat, all others five. Logistic regression unless stated.}}{17}{table.9}\protected@file@percent }
+\newlabel{tab:perf1}{{9}{17}{Performance of the main arms: depression and medication tasks. AUROC as defined in the evaluation protocol. AUPRC: mean over test folds, weighted by fold size. Slope: calibration slope (ideal value 1). Fine-tuned, stack and fusion arms have one repeat, all others five. Logistic regression unless stated}{table.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Performance of the main arms: sleep tasks. Columns as in Table~\ref {tab:perf1}.}}{17}{table.10}\protected@file@percent }
+\newlabel{tab:perf2}{{10}{17}{Performance of the main arms: sleep tasks. Columns as in Table~\ref {tab:perf1}}{table.10}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces Registered and exploratory contrasts. $p_t$: corrected resampled $t$-test. $p_\mathrm  {Holm}$: bootstrap $p$, Holm-adjusted over the five primary depression contrasts or over the 20 exploratory rows. Label: \emph  {evidence} of a difference, \emph  {uncertain}, or \emph  {none} (no demonstrated difference). For the primary contrasts it uses the Holm $p$ in place of $p_t$; for all others it is not corrected for multiplicity. Contrasts with one repeat cannot be labelled more than uncertain.}}{18}{table.11}\protected@file@percent }
+\newlabel{tab:contrasts}{{11}{18}{Registered and exploratory contrasts. $p_t$: corrected resampled $t$-test. $p_\mathrm {Holm}$: bootstrap $p$, Holm-adjusted over the five primary depression contrasts or over the 20 exploratory rows. Label: \emph {evidence} of a difference, \emph {uncertain}, or \emph {none} (no demonstrated difference). For the primary contrasts it uses the Holm $p$ in place of $p_t$; for all others it is not corrected for multiplicity. Contrasts with one repeat cannot be labelled more than uncertain}{table.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Reproduction of the stored activity-only models. $|\Delta p|$: largest absolute difference in calibrated probability within a test fold. The last three columns count folds above each successive limit on $|\Delta p|$; the final limit is $10^{-2}$.}}{18}{table.12}\protected@file@percent }
+\newlabel{tab:gate}{{12}{18}{Reproduction of the stored activity-only models. $|\Delta p|$: largest absolute difference in calibrated probability within a test fold. The last three columns count folds above each successive limit on $|\Delta p|$; the final limit is $10^{-2}$}{table.12}{}}
+\gdef \@abspage@last{18}
