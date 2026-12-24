@@ -134,8 +134,36 @@ pmax = max(e3w.loc[(k, t)].p_holm_family for k in name.values() for t in TASKS)
 say("app", f"All 15 contrasts of PAT-L have Holm $p\\leq{np.ceil(pmax * 1000) / 1000:.3f}$ (six contrasts per task)")
 need(all(r.d < 0 or r.label not in EV for (c, t), r in e3w.iterrows() if c.endswith("minus handcrafted") and not c.startswith("PAT-L")), "no control beats handcrafted features")
 r1, r2 = (K("PAT-L, fine-tuned, vs frozen", t) for t in ("ssri", "benzo"))
-say("main", f"lower for both medication tasks ({s3(r1.d)} and {s3(r2.d)}, both uncertain)")
-need(r1.label == UNC and r2.label == UNC and all(K("PAT-L, fine-tuned, vs frozen", t).d < 0 for t in TASKS), "fine-tuned PAT-L below frozen")
+say("main", f"scored below ridge probing ({s3(r1.d)} and {s3(r2.d)} for the medication tasks, both uncertain)")
+need(r1.label == UNC and r2.label == UNC and all(K("PAT-L, fine-tuned, vs frozen", t).d < 0 for t in TASKS), "staged PAT-L below frozen")
+ft_counts = {}
+for sz in "SML":
+    seen_ = {}
+    for p_ in sorted(OUTPUTS.glob(f"scientific_gpu_v1*/logs/fits/*/l5_ft_{sz}/*.json")):
+        seen_.setdefault((p_.parents[1].name, p_.name), p_)
+    logs_ = [json.loads(p_.read_text()) for p_ in seen_.values()]
+    assert len(logs_) == 25, f"expected 25 logs for l5_ft_{sz}, got {len(logs_)}"
+    ft_counts[sz] = (sum(d["selected"]["strategy"] != "head_only" for d in logs_),
+                     sum(d["auc_selection_sensitivity"] != "head_only" for d in logs_))
+say("main", f"PAT-S and PAT-M updated the encoder in {ft_counts['S'][0]} and {ft_counts['M'][0]} of 25 folds")
+say("main", f"kept the encoder frozen in {25 - ft_counts['L'][0]} of 25 folds (validation AUROC favoured fine-tuning in {ft_counts['L'][1]} of 25)")
+say("main", f"kept the encoder frozen in {25 - ft_counts['L'][0]} of 25 folds under log-loss selection")
+say("app", f"Encoder fine-tuning was selected in {ft_counts['S'][0]} of 25 folds for PAT-S and {ft_counts['M'][0]} of 25 for PAT-M, but in only {ft_counts['L'][0]} of 25 for PAT-L (1 epoch at $10^{{-6}}$; log loss rose during unfreezing at batch size 4, though validation AUROC favoured fine-tuning in {ft_counts['L'][1]} of 25 folds)")
+say("app", f"kept the encoder frozen (head only) in {25 - ft_counts['L'][0]} of 25 folds")
+say("app", f"reverted to the frozen encoder (head only) in {25 - ft_counts['L'][0]} of 25 folds")
+say("main", "For PAT-L (batch size 4)")
+from pat_mm import metrics as _M
+_gpu = OUTPUTS / "scientific_gpu_v1_merged"
+_ver = json.loads((X / "provenance.json").read_text())["version"][:12]
+_sm_diffs = []
+for _t in TASKS:
+    _df_e = pd.read_parquet(N / f"cache/ladder_wide_{_t}_{_ver}.parquet")
+    _fr_s = _df_e[(_df_e.step == 0) & (_df_e.act == "PAT_S")][["repeat", "fold", "seqn", "y", "p_cal"]]
+    _da, _db, _ = E.paired_on_common(E.load_checked(_gpu, _t, "l5_ft_S"), _fr_s)
+    _sm_diffs.append(_M.aggregate_cv(_da)["auroc"] - _M.aggregate_cv(_db)["auroc"])
+    _da, _db, _ = E.paired_on_common(E.load_checked(_gpu, _t, "l5_ft_M"), E.load_checked(_gpu, _t, "l4_probe_M__lr"))
+    _sm_diffs.append(_M.aggregate_cv(_da)["auroc"] - _M.aggregate_cv(_db)["auroc"])
+say("main", f"({s3(min(_sm_diffs))} to {s3(max(_sm_diffs))} across the five tasks; Tables~\\ref{{tab:perf1}}--\\ref{{tab:perf2}} average five repeats for the frozen rows)")
 r = des.loc[("PAT_L", "HAND", "none")]
 say("main", f"when primary sampling units were resampled ({ci(r.lo, r.hi)})")
 r = des.loc[("PAT_L", "HAND", "MEC")]
@@ -350,7 +378,7 @@ print(f"half-width of the corrected-t interval, one repeat: median {np.median(ha
 sl = lambda arms: [perf.loc[(a, t)].slope for a in arms for t in TASKS]
 ft, fr = sl(["ft_S", "ft_M", "ft_L"]), sl(["PAT_S", "PAT_M", "PAT_L"])
 say("app", f"calibration slopes were {min(ft):.2f} to {max(ft):.2f} across sizes and tasks, against {min(fr):.2f} to {max(fr):.2f}")
-say("app", "20 PAT-L rows, 15 smaller-model rows, 5 fine-tuning rows")
+say("app", "20 PAT-L rows, 15 smaller-model rows, 5 staged-arm rows")
 need([len(con[con.family == k]) for k in ("PAT-L", "smaller PAT", "fine-tuning")] == [20, 15, 5], "family sizes")
 g3 = pd.read_csv(X / "G3_scaler_gate.csv")
 say("app", f"(by at most {np.ceil(g3['diff'].abs().max() * 1e4) / 1e4:.4f})" if round(g3["diff"].abs().max(), 4) != 0.0024 else "(by at most 0.0024)")
@@ -508,13 +536,13 @@ say("main", "PAT-S ({:.2f}M encoder parameters, {}, {}-minute patches), PAT-M ({
     *[x for k in "SML" for x in (n_par(arch[k]) / 1e6, w_[arch[k]["num_layers"]], arch[k]["patch_size"])]))
 hs, fts = pf["head_stage"], pf["ft_stage"]
 say("app", f"dropout {hs['dropout']}, linear output unit (the released PAT code adds a 128-unit hidden layer). AdamW, weight decay {p10(hs['weight_decay'])}, gradient clipping at {num(fts['clipnorm'])}. "
-           f"First the head alone: learning rate {p10(hs['lr'])}, at most {hs['max_epochs']} epochs, patience {hs['patience']}. Then all weights: encoder {p10(fts['encoder_lrs'][0])} or {p10(fts['encoder_lrs'][1])}, "
+           f"First the head alone (encoder frozen): learning rate {p10(hs['lr'])}, at most {hs['max_epochs']} epochs, patience {hs['patience']}. Then all weights: encoder {p10(fts['encoder_lrs'][0])} or {p10(fts['encoder_lrs'][1])}, "
            f"head {p10(fts['head_lr'])}, one warm-up epoch, linear decay to one tenth, {fts['min_epochs']}--{fts['max_epochs']} epochs, patience {fts['patience']}")
 need(fts["warmup_epochs"] == 1 and fts["decay_final_fraction"] == 0.1 and hs["weight_decay"] == fts["weight_decay"], "fine-tuning schedule")
-say("app", f"by log loss on {100 * pf['val_fraction']:.0f}\\% of the training fold, then refitted on the whole fold. Batch size {pf['batch_size']['S']}, {pf['batch_size']['M']} and {pf['batch_size']['L']} for S, M and L")
-src("app", "fine-tuned on an L4 GPU, which computes at lower default precision than the T4 used", "docs/SPEC_DEVIATIONS.md, D16 addendum 2")
+say("app", f"Inner validation ({100 * pf['val_fraction']:.0f}\\% of the training fold) selected by log loss among keeping the head-only model or either fine-tuning rate, then refitted on the whole fold. Batch size {pf['batch_size']['S']}, {pf['batch_size']['M']} and {pf['batch_size']['L']} for S, M and L")
+src("app", "The PAT-L arm ran on an L4 GPU, which computes at lower default precision than the T4 used", "docs/SPEC_DEVIATIONS.md, D16 addendum 2")
 src("app", "a laptop CPU (Apple M3, 16 GB)", "outputs/scientific_main_v3/env.json (17.2e9 bytes)", round(json.loads((OUTPUTS / "scientific_main_v3/env.json").read_text())["ram_gb"] * 1e9 / 2**30) == 16)
-src("app", "fine-tuned PAT-L on an L4 GPU, the first residualisation study on CPU, and the rest on T4 GPUs", "docs/SPEC_DEVIATIONS.md D16; docs/IMPLEMENTATION_LOG.md; last run: the author")
+src("app", "the staged PAT-L arm on an L4 GPU, the first residualisation study on CPU, and the rest on T4 GPUs", "docs/SPEC_DEVIATIONS.md D16; docs/IMPLEMENTATION_LOG.md; last run: the author")
 say("app", f"refitted in three inner folds; logistic model ($C={stk['meta_C']}$)")
 need(stk["inner_splits"] == 3, "stack: three inner folds")
 say("app", f"{mm['n_latents']} latent tokens, width {mm['d_model']}, two layers of cross-attention, self-attention and feed-forward units ({mm['n_heads']} heads, key width {mm['key_dim']}, feed-forward width {mm['ff_dim']}); "

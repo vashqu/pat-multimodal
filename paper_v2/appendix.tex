@@ -58,9 +58,9 @@ scikit-learn \citep{pedregosa2011sklearn} \\
 Boosted trees & histogram gradient boosting, depth 3, learning rate 0.05, at most 500 trees, $L_2$ penalty 1, at least 30 participants per leaf, early stopping on 15\% of the training fold (patience 20); native handling
 of missing values and nominal categories \\
 Frozen PAT & released encoder, mean of the output tokens (96 dimensions); hyperparameters as released: width 96, feed-forward width 256; S: 1 layer, 6 heads; M: 2 layers, 12 heads; L: 4 layers, 12 heads \\
-Fine-tuned PAT & mean-pooled encoder output, dropout 0.1, linear output unit (the released PAT code adds a 128-unit hidden layer). AdamW, weight decay $10^{-4}$, gradient clipping at 1. First the head alone: learning rate $10^{-3}$, at most 20 epochs, patience 5.
-Then all weights: encoder $10^{-6}$ or $10^{-5}$, head $10^{-4}$, one warm-up epoch, linear decay to one tenth, 5--30 epochs, patience 5. The schedule was chosen by log loss on 20\% of the training fold, then
-refitted on the whole fold. Batch size 32, 16 and 4 for S, M and L. PAT-L was fine-tuned on an L4 GPU, which computes at lower default precision than the T4 used for the other fine-tuned sizes \\
+Fine-tuned PAT & mean-pooled encoder output, dropout 0.1, linear output unit (the released PAT code adds a 128-unit hidden layer). AdamW, weight decay $10^{-4}$, gradient clipping at 1. First the head alone (encoder frozen): learning rate $10^{-3}$, at most 20 epochs, patience 5.
+Then all weights: encoder $10^{-6}$ or $10^{-5}$, head $10^{-4}$, one warm-up epoch, linear decay to one tenth, 5--30 epochs, patience 5. Inner validation (20\% of the training fold) selected by log loss among keeping the head-only model or either fine-tuning rate, then
+refitted on the whole fold. Batch size 32, 16 and 4 for S, M and L. Encoder fine-tuning was selected in 24 of 25 folds for PAT-S and 25 of 25 for PAT-M, but in only 1 of 25 for PAT-L (1 epoch at $10^{-6}$; log loss rose during unfreezing at batch size 4, though validation AUROC favoured fine-tuning in 19 of 25 folds). The PAT-L arm ran on an L4 GPU, which computes at lower default precision than the T4 used for S and M \\
 Stack & boosted trees on L2 and fine-tuned PAT-S, refitted in three inner folds; logistic model ($C=0.1$) on their out-of-fold logits \\
 Fusion & frozen PAT-S patch tokens and one token per L2 variable; 16 latent tokens, width 64, two layers of cross-attention, self-attention and feed-forward units (4 heads, key width 16, feed-forward width 128); dropout 0.1; whole blocks dropped with probability 0.15 in training;
 AdamW, learning rate $3\times10^{-4}$, batch size 8, 3--30 epochs, patience 5 on 20\% of the training fold, without refit on the whole fold \\
@@ -73,8 +73,8 @@ Covariate decoders & ridge regression with penalty from $\{0.1,1,10,100,1000,100
 % =====================================================================================================================
 \section{Performance of all models}\label{app:performance}
 
-Tables~\ref{tab:perf1} and~\ref{tab:perf2} give the performance of every model. Fine-tuned PAT was less well calibrated than the frozen embeddings: calibration slopes were 0.68 to 1.05 across sizes and tasks,
-against 0.94 to 1.06.
+Tables~\ref{tab:perf1} and~\ref{tab:perf2} give the performance of every model. The staged fine-tuning arms were less well calibrated than the ridge probes on frozen embeddings: calibration slopes were 0.68 to 1.05 across sizes and tasks,
+against 0.94 to 1.06. For PAT-L, inner-validation log-loss selection kept the encoder frozen (head only) in 24 of 25 folds (Table~\ref{tab:settings}).
 
 \begin{table}[H]
 \centering
@@ -109,8 +109,8 @@ secondary and not corrected. Contrasts with stack or fusion have one repeat, so 
 
 \begin{table}[H]
 \centering
-\caption{Exploratory contrasts of PAT. Holm: within each of the three families (20 PAT-L rows, 15 smaller-model rows, 5 fine-tuning rows). Labels are not corrected
-for multiplicity. PAT-M is compared with models that use the same first penalty grid. Fine-tuned models have one repeat.}
+\caption{Exploratory contrasts of PAT. Holm: within each of the three families (20 PAT-L rows, 15 smaller-model rows, 5 staged-arm rows). Labels are not corrected
+for multiplicity. PAT-M is compared with models that use the same first penalty grid. Staged PAT-L has one repeat and reverted to the frozen encoder (head only) in 24 of 25 folds (Table~\ref{tab:settings}).}
 \label{tab:contrasts2}
 \scriptsize
 \input{tables/tab_contrasts2}
@@ -154,7 +154,7 @@ matrix) is 1.6, against 7.1 for pretrained PAT-L, so it is an easy opponent. The
 \section{Penalty grid and separate penalties}\label{app:penalty}
 
 \paragraph{Extension of the penalty grid.}
-The grid in our analysis plan was $C\in\{0.003,0.01,0.03,0.1,0.3,1\}$. For depression, logistic regression on handcrafted features chose its smallest value in 21 of 25
+The initial grid was $C\in\{0.003,0.01,0.03,0.1,0.3,1\}$. For depression, logistic regression on handcrafted features chose its smallest value in 21 of 25
 folds, and L2 plus handcrafted features in all 25. We therefore added $10^{-5}$, $3\times10^{-5}$, $10^{-4}$, $3\times10^{-4}$ and $10^{-3}$, and repeated the pre-specified and PAT-L contrasts, the covariate steps, the
 controls, the wear variables, the residualisation and the 2011--12 depression models on L2. Each inner fold was scored once for all eleven values, so the two grids are compared on the same
 data splits.
@@ -310,7 +310,7 @@ medical-history item (COPD), not asked in 2011--12, was removed from both cycles
 the same values.
 
 The labels use a different second criterion from the main analysis: the difference must have the same sign in at least 95
-of 100 refits on random 80\% subsamples of the 2013--14 cohort. The subsamples overlap heavily, so this is a weak test of training variability. The rule, fixed in the plan of this check, also looks for gains only: ``uncertain'' means
+of 100 refits on random 80\% subsamples of the 2013--14 cohort. The subsamples overlap heavily, so this is a weak test of training variability. This rule also looks for gains only: ``uncertain'' means
 that exactly one criterion is met in favour of the first model. Of 25 contrasts, 12 are labelled evidence, 3 uncertain and 10 not demonstrated; 14 have the same
 label as in 2013--14.
 
@@ -366,29 +366,29 @@ The configuration also named the contrasts of Table~\ref{tab:other} as explorato
 \section{Analysis record}\label{app:record}
 
 \paragraph{Computers.}
-The main logistic regression models and frozen PAT-S ran on a laptop CPU (Apple M3, 16 GB). All other models ran on Google Colab: fine-tuned PAT-L on an L4 GPU, the first residualisation study on CPU,
+The main logistic regression models and frozen PAT-S ran on a laptop CPU (Apple M3, 16 GB). All other models ran on Google Colab: the staged PAT-L arm on an L4 GPU, the first residualisation study on CPU,
 and the rest on T4 GPUs, with High-RAM machines for the later analyses.
 
 \begin{table}[H]
 \centering
-\caption{When each analysis was specified, and whether a written plan was fixed before it was run. No plan was registered externally.}
+\caption{Status and timing of each analysis. Only the five depression contrasts in the first row are pre-specified primary contrasts; nothing was registered externally, and all other analyses are exploratory.}
 \label{tab:record}
 \footnotesize
-\begin{tabular}{@{}p{9.0cm}p{4.9cm}l@{}}
+\begin{tabular}{@{}p{9.6cm}p{5.0cm}@{}}
 \toprule
-Analysis & Specified & Plan \\
+Analysis & When specified \\
 \midrule
-Five primary depression contrasts; the same contrasts in the secondary tasks & before the final runs & yes \\
-Contrasts of Table~\ref{tab:other}; fine-tuned vs frozen PAT-L; survey-weighted intervals & before the final runs, as exploratory & yes \\
+Five primary depression contrasts; the same contrasts in the secondary tasks & before the final runs (in config) \\
+Contrasts of Table~\ref{tab:other}; staged vs frozen PAT-L; survey-weighted intervals & before the final runs, as exploratory \\
 \addlinespace
-Labelling rule; PAT-L vs handcrafted features and L2; decision curves & after the primary results & yes \\
-NHANES 2011--12 & after the primary results, before any 2011--12 label was computed & yes \\
-Removal of covariate information; decoding; covariate groups; noise control & after the primary results & yes \\
-Covariate steps; controls without pretraining; separate penalties; wear variables; blood metals & after the primary results & yes \\
-Extended penalty grid, for all analyses including the residualisation & after the residualisation results with the first grid & yes \\
+Labelling rule; PAT-L vs handcrafted features and L2; decision curves & after the primary results \\
+NHANES 2011--12 & after the primary results, before any 2011--12 label was computed \\
+Removal of covariate information; decoding; covariate groups; noise control & after the primary results \\
+Covariate steps; controls without pretraining; separate penalties; wear variables; blood metals & after the primary results \\
+Extended penalty grid, for all analyses including the residualisation & after the residualisation results with the first grid \\
 \addlinespace
-PAT-S and PAT-M vs handcrafted features; PAT-M vs L2 & after all other results & no \\
-Stack and fusion vs logistic regression; scoring without antidepressant users; unweighted sampling-unit intervals; $d'$ scale; contrast of the decoded-covariate models & after all main results & no \\
+PAT-S and PAT-M vs handcrafted features; PAT-M vs L2 & after all other results \\
+Stack and fusion vs logistic regression; scoring without antidepressant users; unweighted sampling-unit intervals; $d'$ scale; contrast of the decoded-covariate models & after all main results \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -403,9 +403,9 @@ Later analyses first refitted the models they build on and compared them with th
 0.01 on any calibrated probability and 0.001 on the AUROC of a fold. The largest differences were 0.0037 and 0.0008. Models already fitted in the main analysis were refitted at their originally selected penalties, because near-ties between
 penalty values resolved differently across computers. Models with the extended grid chose their own penalty.
 
-\paragraph{Main departures from the plans.}
+\paragraph{Methodological adjustments.}
 \begin{itemize}
-  \item The plan for the extended grid kept the first grid as the main result. After seeing the results with both, we made the extended grid the main result, because it contains the first one. Appendix~\ref{app:penalty} and Table~\ref{tab:resid} show
+  \item When we first added the extended penalty grid, we intended to keep the first grid as the main result. After seeing the results with both, we made the extended grid the main result, because it contains the first one. Appendix~\ref{app:penalty} and Table~\ref{tab:resid} show
         where the two differ.
   \item The first residualisation study stopped twice at its reproduction check, because results differed slightly between computers. Its limits were widened from $10^{-6}$ to $10^{-4}$ and then to the values above, before any result of that study was read. All 75
         refits then passed, each with the stored penalty.

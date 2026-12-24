@@ -86,7 +86,7 @@ shutil.copyfile(ROOT / "paper" / "tables" / "tab_covariates.tex", T / "tab_covar
 
 # ------------------------------------------------------------------------------------------------ performance of every arm
 ARMS = [("Age and sex", "demo"), ("Age, sex, socioeconomic", "ses"), None, ("Handcrafted", "HAND"), ("PAT-S", "PAT_S"), ("PAT-M$^{a}$", "PAT_M"), ("PAT-L", "PAT_L"),
-        ("PAT-S, fine-tuned$^{b}$", "ft_S"), ("PAT-M, fine-tuned$^{b}$", "ft_M"), ("PAT-L, fine-tuned$^{b}$", "ft_L"), None, ("Age, sex + handcrafted", "demo+HAND"),
+        ("PAT-S, fine-tuned$^{b}$", "ft_S"), ("PAT-M, fine-tuned$^{b}$", "ft_M"), ("PAT-L, staged (24/25 head-only)$^{b}$", "ft_L"), None, ("Age, sex + handcrafted", "demo+HAND"),
         ("Age, sex + PAT-S", "demo+PAT_S"), ("Age, sex + PAT-L", "demo+PAT_L"), None, ("L2", "L2"), ("L2, trees", "L2_trees"), ("L2 + handcrafted", "L2+HAND"), ("L2 + PAT-S", "L2+PAT_S"),
         ("L2 + PAT-M$^{a}$", "L2+PAT_M"), ("L2 + PAT-L", "L2+PAT_L"), ("Stack$^{b}$", "stack"), ("Fusion$^{b}$", "fusion")]
 for i, g in enumerate((["depression", "ssri", "benzo"], ["sleep_disorder", "sleep_abnormal"]), 1):
@@ -98,7 +98,7 @@ for i, g in enumerate((["depression", "ssri", "benzo"], ["sleep_disorder", "slee
 
 # ------------------------------------------------------------------------------------------------ all labelled contrasts
 FAM = [("pre-specified", "Pre-specified contrasts", None), ("PAT-L", "Exploratory: PAT-L", None), ("smaller PAT", "Exploratory: smaller PAT models", None),
-       ("fine-tuning", "Exploratory: fine-tuning", None)]
+       ("fine-tuning", "Exploratory: staged PAT-L vs ridge probe", None)]
 c = con.reset_index()
 parts = {}
 for fam, title, _ in FAM:
@@ -107,7 +107,7 @@ for fam, title, _ in FAM:
     for name in d.contrast.unique():
         for t in TASKS:
             r = d[(d.contrast == name) & (d.task == t)].iloc[0]
-            nm = name.replace("PAT-M", "PAT-M$^{a}$")
+            nm = name.replace("PAT-M", "PAT-M$^{a}$").replace("PAT-L, fine-tuned,", "PAT-L, staged,")
             rows.append(f"{nm if t == 'depression' else ''} & {TASKS[t]} & {sig(r.d)} & {ci(r.lo, r.hi)} & {pval(r.p_t)} & {pval(r.p_holm)} & {LABEL[r.label]} \\\\")
         rows.append("\\addlinespace")
     parts[fam] = [f"\\multicolumn{{7}}{{@{{}}l}}{{\\emph{{{title}}}}} \\\\", *rows[:-1]]
@@ -271,7 +271,7 @@ o["label2"] = [LABEL[E.label(q.d_auroc_lo, q.d_auroc_hi, q.cvt_p_approx, len(str
 FAMS = [("E-controls", "Age eligibility only, or missingness pattern only, vs L2"), ("E-C1-strictsleep", "L2 + handcrafted features with the strict sleep rule vs L2"),
         ("E-sleep-bridge", "Strict vs bridged sleep rule, on top of L2"), ("E-L8-hgb", "Further laboratory, hormone, dietary and biomarker blocks added to L2, trees"),
         ("E-L8-l7", "The same blocks added to the fusion model"), ("E-L7-ablation", "Variants of the fusion model vs the main version"),
-        ("E-C4-l7size", "Fusion variants vs trees trained on the same smaller sample"), ("E-l7size-cost", "Trees trained on the smaller sample vs the full fold"), ("E-ftL-size", "Fine-tuned PAT-L vs fine-tuned PAT-S")]
+        ("E-C4-l7size", "Fusion variants vs trees trained on the same smaller sample"), ("E-l7size-cost", "Trees trained on the smaller sample vs the full fold"), ("E-ftL-size", "Staged PAT-L (24/25 head-only) vs fine-tuned PAT-S")]
 rows, total = [], 0
 for k, what in FAMS:
     q = o[o.family == k]

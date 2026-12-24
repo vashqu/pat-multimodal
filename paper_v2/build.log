@@ -1,30 +1,11 @@
 Rc files read (in order):
   NONE
 Latexmk: This is Latexmk, John Collins, 9 March 2026. Version 4.88.
-Latexmk: applying rule 'bibtex main'...
-Rule 'bibtex main':  Reasons for rerun
-Changed files or newly in use/created:
-  ./refs.bib
-Category 'changed_user':
-  ./refs.bib
-
-------------
-Run number 1 of rule 'bibtex main'
-------------
-------------
-Running 'bibtex  "main.aux"'
-------------
-This is BibTeX, Version 0.99e (TeX Live 2026)
-The top-level auxiliary file: main.aux
-The style file: tmlr.bst
-Database file #1: refs.bib
 Latexmk: applying rule 'pdflatex'...
 Rule 'pdflatex':  Reasons for rerun
 Changed files or newly in use/created:
-  appendix.tex
   main.tex
 Category 'changed_user':
-  appendix.tex
   main.tex
 
 ------------
@@ -238,46 +219,49 @@ pdfTeX warning (ext4): destination with the same identifier (name{figure.1}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.248   \item
+l.251   \item
               activity alone: handcrafted features, frozen PAT-S, PAT-M and ...
 ] [5] (./tables/tab_auroc.tex) [6
 pdfTeX warning (ext4): destination with the same identifier (name{table.1}) has
  been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.338 
-      ] [7
+l.347 \end{figure}
+                  ] [7
 pdfTeX warning (ext4): destination with the same identifier (name{figure.2}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.374 
-       <./figures/fig2_activity_alone.pdf>] (./tables/tab_steps.tex) [8
+l.371 T
+       he secondary tasks differed. For SSRI use and sleep abnormality, ever...
+ <./figures/fig2_activity_alone.pdf>] (./tables/tab_steps.tex)
+Underfull \vbox (badness 2846) has occurred while \output is active [8
 pdfTeX warning (ext4): destination with the same identifier (name{table.2}) has
  been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.408 
-      
+l.404 \paragraph
+                {Further checks for depression.}
 pdfTeX warning (ext4): destination with the same identifier (name{figure.3}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.408 
-       <./figures/fig3_ladder.pdf>] [9
+l.404 \paragraph
+                {Further checks for depression.} <./figures/fig3_ladder.pdf>]
+[9
 pdfTeX warning (ext4): destination with the same identifier (name{figure.4}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.446 
+l.443 
        <./figures/fig4_residual.pdf>] [10
 pdfTeX warning (ext4): destination with the same identifier (name{figure.5}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.476 
-       <./figures/fig5_encoding.pdf>] [11] (./main.bbl [12]
-(/usr/local/texlive/2026/texmf-dist/tex/latex/lm/t1lmtt.fd) [13]) [14]
+l.470 
+       <./figures/fig5_encoding.pdf>] [11] (./main.bbl
+(/usr/local/texlive/2026/texmf-dist/tex/latex/lm/t1lmtt.fd) [12] [13]) [14]
 (./appendix.tex (./tables/tab_covariates.tex) [15
 pdfTeX warning (ext4): destination with the same identifier (name{table.3}) has
  been already used, duplicate ignored
@@ -290,49 +274,49 @@ pdfTeX warning (ext4): destination with the same identifier (name{table.4}) has
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.72 
-     ] (./tables/tab_perf1.tex) (./tables/tab_perf2.tex) [16
+     ] (./tables/tab_perf1.tex) [16
 pdfTeX warning (ext4): destination with the same identifier (name{table.5}) has
  been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.95 
-     
+l.87 
+     ] (./tables/tab_perf2.tex) (./tables/tab_contrasts1.tex) [17
 pdfTeX warning (ext4): destination with the same identifier (name{table.6}) has
  been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.95 
-     ] (./tables/tab_contrasts1.tex) (./tables/tab_contrasts2.tex) [17
+l.109 
+      
 pdfTeX warning (ext4): destination with the same identifier (name{table.7}) has
  been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.118 
-      
+l.109 
+      ] (./tables/tab_contrasts2.tex) [18
 pdfTeX warning (ext4): destination with the same identifier (name{table.8}) has
  been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.118 
-      ] (./tables/tab_ladder.tex) [18
+      ] (./tables/tab_ladder.tex) [19
 pdfTeX warning (ext4): destination with the same identifier (name{table.9}) has
  been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.134 
-      ] (./tables/tab_controls.tex) [19
+      ] (./tables/tab_controls.tex) [20
 pdfTeX warning (ext4): destination with the same identifier (name{table.10}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.152 
-      ] (./tables/tab_block.tex) [20
+      ] (./tables/tab_block.tex) [21
 pdfTeX warning (ext4): destination with the same identifier (name{table.11}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.183 
-      ] (./tables/tab_resid.tex) [21
+      ] (./tables/tab_resid.tex) [22
 pdfTeX warning (ext4): destination with the same identifier (name{table.12}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
@@ -344,7 +328,7 @@ s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.209 
-      ] (./tables/tab_decode.tex) (./tables/tab_fusion.tex) [22
+      ] (./tables/tab_decode.tex) (./tables/tab_fusion.tex) [23
 pdfTeX warning (ext4): destination with the same identifier (name{figure.6}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
@@ -356,13 +340,13 @@ s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.235 
-       <./figures/figS1_groups.pdf>] (./tables/tab_design.tex) [23
+       <./figures/figS1_groups.pdf>] (./tables/tab_design.tex) [24
 pdfTeX warning (ext4): destination with the same identifier (name{table.15}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.249 
-      ] (./tables/tab_antidep.tex) (./tables/tab_wear.tex) [24
+      ] (./tables/tab_antidep.tex) (./tables/tab_wear.tex) [25
 pdfTeX warning (ext4): destination with the same identifier (name{table.16}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
@@ -380,7 +364,7 @@ s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.294 \end{figure}
-                  ] (./tables/tab_nb.tex) [25
+                  ] (./tables/tab_nb.tex) [26
 pdfTeX warning (ext4): destination with the same identifier (name{figure.7}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
@@ -393,7 +377,7 @@ s been already used, duplicate ignored
                                                   \__shipout_drop_firstpage_...
 l.311 
        <./figures/figS3_decision.pdf>] (./tables/tab_temporal.tex)
-(./tables/tab_metals.tex) [26
+(./tables/tab_metals.tex) [27
 pdfTeX warning (ext4): destination with the same identifier (name{figure.8}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
@@ -406,7 +390,7 @@ s been already used, duplicate ignored
                                                   \__shipout_drop_firstpage_...
 l.345 \end{table}
                   <./figures/figS2_cycles.pdf>] (./tables/tab_other.tex)
-[27
+[28
 pdfTeX warning (ext4): destination with the same identifier (name{table.21}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
@@ -418,12 +402,12 @@ s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
 l.395 
-      ]) [28
+      ]) [29
 pdfTeX warning (ext4): destination with the same identifier (name{table.23}) ha
 s been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.570 \end{document}
+l.542 \end{document}
                     ] (./main.aux) )
 (see the transcript file for additional information)</usr/local/texlive/2026/te
 xmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/local/texlive/2026/texmf-dist/f
@@ -445,7 +429,7 @@ c/lm/lmsy5.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy6.
 pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy7.pfb></usr/l
 ocal/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy8.pfb></usr/local/texliv
 e/2026/texmf-dist/fonts/type1/public/lm/lmtt10.pfb>
-Output written on main.pdf (28 pages, 668100 bytes).
+Output written on main.pdf (29 pages, 668513 bytes).
 Transcript written on main.log.
 Latexmk: Getting log file 'main.log'
 Latexmk: Examining 'main.fls'
